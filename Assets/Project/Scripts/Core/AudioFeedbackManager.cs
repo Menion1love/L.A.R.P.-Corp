@@ -2,11 +2,6 @@ using UnityEngine;
 
 namespace Project.LarpCore
 {
-    /// <summary>
-    /// Процедурный генератор звуковых откликов (Game Feel со слайда 18 ГДД):
-    /// щелчки, открытие скрытых элементов, декодирование, таймер мини-игры, зуммер ошибки, завершение скачивания.
-    /// Не требует внешних аудиофайлов.
-    /// </summary>
     public class AudioFeedbackManager : MonoBehaviour
     {
         public static AudioFeedbackManager Instance { get; private set; }

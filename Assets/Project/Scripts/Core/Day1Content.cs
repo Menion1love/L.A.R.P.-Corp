@@ -1,9 +1,48 @@
 using System.Collections.Generic;
+using System.Linq;
 
 namespace Project.LarpCore
 {
     public static class Day1Content
     {
+        public static GameContentConfig CreateDefaultConfig()
+        {
+            var cfg = new GameContentConfig
+            {
+                SchemaVersion = "1.0",
+                ConfigName = "Built-in Base Config",
+                Balance = new GameBalanceConfig(),
+                Servers = CreateServers(),
+                Pages = CreateServicePages(),
+                Mail = CreateDay1Mail(),
+                FreelanceJobs = CreateFreelanceJobs()
+            };
+
+            cfg.Fragments = CreateKeyFragments().Select(f => new KeyFragmentConfigDto
+            {
+                Id = f.Id,
+                TargetServerId = f.TargetServerId,
+                SlotIndex = f.SlotIndex,
+                RawValue = f.RawValue,
+                DecodedValue = f.DecodedValue,
+                EncodingName = f.Encoding.ToString(),
+                SourceUrl = f.SourceUrl,
+                Hint = f.Hint
+            }).ToList();
+
+            cfg.ShopItems = CreateShopItems().Select(s => new ShopItemConfigDto
+            {
+                Id = s.Id,
+                Title = s.Title,
+                Description = s.Description,
+                Cost = s.Cost,
+                TypeName = s.Type.ToString(),
+                Repeatable = s.Repeatable
+            }).ToList();
+
+            return cfg;
+        }
+
         public static List<HackServerData> CreateServers()
         {
             return new List<HackServerData>
@@ -57,8 +96,7 @@ namespace Project.LarpCore
         {
             return new List<KeyFragmentData>
             {
-                // Сервер 1: LARP-7419-ROOT
-                new KeyFragmentData
+                          new KeyFragmentData
                 {
                     Id = "frag_eye_1",
                     TargetServerId = "srv_eye_01",
@@ -95,8 +133,7 @@ namespace Project.LarpCore
                     IsDecoded = false
                 },
 
-                // Сервер 2: CORP-9021-SYNC
-                new KeyFragmentData
+                          new KeyFragmentData
                 {
                     Id = "frag_fin_1",
                     TargetServerId = "srv_fin_02",
@@ -133,8 +170,7 @@ namespace Project.LarpCore
                     IsDecoded = false
                 },
 
-                // Сервер 3 (День 2): OMEGA-512-NODE
-                new KeyFragmentData
+                          new KeyFragmentData
                 {
                     Id = "frag_dir_1",
                     TargetServerId = "srv_dir_03",
@@ -177,8 +213,7 @@ namespace Project.LarpCore
         {
             return new List<ServicePageData>
             {
-                // --- Страницы Сервера #1 (День 1) ---
-                new ServicePageData
+                          new ServicePageData
                 {
                     Url = "intranet.larp.corp/eye-monitor",
                     Title = "Портал мониторинга L.A.R.P. [SRV-EYE-01]",
@@ -246,8 +281,7 @@ namespace Project.LarpCore
                     UnlockDay = 1
                 },
 
-                // --- Страницы Сервера #2 (День 1 — 2-й взлом) ---
-                new ServicePageData
+                          new ServicePageData
                 {
                     Url = "intranet.larp.corp/fin-audit",
                     Title = "Финансовый шлюз СБ [SRV-FIN-02]",
@@ -301,8 +335,7 @@ namespace Project.LarpCore
                     UnlockDay = 1
                 },
 
-                // --- Страницы Сервера #3 (День 2) ---
-                new ServicePageData
+                          new ServicePageData
                 {
                     Url = "intranet.larp.corp/board-draft",
                     Title = "Повестка совета директоров [SRV-DIR-03]",

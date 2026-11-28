@@ -5,6 +5,7 @@ using UnityEngine.UI;
 using UnityEngine.InputSystem;
 using Project.LarpCore;
 using Project.UI;
+using UltraLoFiPipeline;
 
 namespace Project.LinuxOS
 {
@@ -15,18 +16,18 @@ namespace Project.LinuxOS
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetStatics() => Instance = null;
 
-        [Header("Камера и две точки (сверху в комнате <-> у монитора)")]
+        [Header("Camera Targets")]
         [SerializeField] private Camera _mainCamera;
         [SerializeField] private Transform _roomCameraPoint;
         [SerializeField] private Transform _monitorCameraPoint;
         [SerializeField] private float _flyDuration = 0.6f;
 
-        [Header("Экран ОС (чтобы нельзя было кликнуть по кнопкам издалека)")]
+        [Header("OS Screen")]
         [SerializeField] private GraphicRaycaster _screenRaycaster;
 
         [SerializeField] private MonitorPowerController _monitorPower;
 
-        [Header("Авто-привязка монитора к столу в квартире")]
+        [Header("Monitor Alignment")]
         [SerializeField] private bool _autoAlignMonitorToApartmentDesk = true;
 
         private bool _isAtComputer;
@@ -45,8 +46,7 @@ namespace Project.LinuxOS
         {
             Instance = this;
 
-            // Гарантируем наличие ключевых систем геймлупа, сюжета и меню при запуске Dev_Scene
-            PlayerState.EnsureInstance();
+                  PlayerState.EnsureInstance();
             GameManager.EnsureInstance();
             AudioFeedbackManager.EnsureInstance();
             RouterPlacementController.EnsureInstance();
@@ -70,8 +70,7 @@ namespace Project.LinuxOS
 
             TryAttachSleepInteractableToSofa();
 
-            // Гарантируем правильную камеру у World Space Canvas монитора
-            if (_screenRaycaster != null)
+                  if (_screenRaycaster != null)
             {
                 var canvas = _screenRaycaster.GetComponent<Canvas>();
                 if (canvas != null && canvas.worldCamera == null)
@@ -83,10 +82,9 @@ namespace Project.LinuxOS
                 _monitorPower.RefreshPowerButtonVisibility(false);
 
             _isAtComputer = false;
+            UltraRenderPipelineFeature.ComputerFocusBlend = 0f;
 
-            // Если на камере есть CameraFollow (изометрическое слежение за персонажем в квартире),
-            // НЕ телепортируем камеру в старую тестовую точку RoomCameraPoint вне квартиры!
-            if (_cameraFollow != null)
+                        if (_cameraFollow != null)
             {
                 _cameraFollow.SetFollowEnabled(true);
                 _cameraFollow.SnapToTarget();
@@ -97,10 +95,21 @@ namespace Project.LinuxOS
             }
         }
 
+        private void OnDisable()
+        {
+            UltraRenderPipelineFeature.ComputerFocusBlend = 0f;
+            if (_playerMove != null)
+                _playerMove.SetVisualsVisible(true);
+        }
+
+        private void OnDestroy()
+        {
+            UltraRenderPipelineFeature.ComputerFocusBlend = 0f;
+        }
+
         private void Update()
         {
-            // Читаем нажатие Esc через новый Input System
-            if (_isAtComputer && !_isFlying && Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
+                  if (_isAtComputer && !_isFlying && Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
             {
                 if (GameManager.Instance == null || !GameManager.Instance.IsModalOpen)
                 {
@@ -167,8 +176,8 @@ namespace Project.LinuxOS
         {
             _isFlying = true;
 
-            if (enteringPC && _playerMove != null)
-                _playerMove.SetVisualsVisible(false);
+            if (_playerMove != null)
+                _playerMove.SetVisualsVisible(!enteringPC);
 
             Vector3 startPos = _mainCamera.transform.position;
             Quaternion startRot = _mainCamera.transform.rotation;
@@ -181,10 +190,12 @@ namespace Project.LinuxOS
 
                 _mainCamera.transform.position = Vector3.Lerp(startPos, targetPos, t);
                 _mainCamera.transform.rotation = Quaternion.Slerp(startRot, targetRot, t);
+                UltraRenderPipelineFeature.ComputerFocusBlend = enteringPC ? t : (1f - t);
                 yield return null;
             }
 
             _mainCamera.transform.SetPositionAndRotation(targetPos, targetRot);
+            UltraRenderPipelineFeature.ComputerFocusBlend = enteringPC ? 1f : 0f;
             _isAtComputer = enteringPC;
             _isFlying = false;
 
@@ -212,8 +223,7 @@ namespace Project.LinuxOS
             if (_monitorPower == null) return;
             Transform monitorRoot = _monitorPower.transform;
 
-            // Если MonitorRoot уже был вручную переставлен пользователем на стол — не трогаем
-            if (monitorRoot.position.sqrMagnitude > 2f)
+                  if (monitorRoot.position.sqrMagnitude > 2f)
                 return;
 
             GameObject flatGo = GameObject.Find("Flat");
@@ -222,8 +232,7 @@ namespace Project.LinuxOS
             Transform deskScreen = flatGo.transform.Find("Комната2_10x6/Компьютерный_стол/Монитор/Экран");
             if (deskScreen == null) return;
 
-            // Вычисляем масштаб и позицию так, чтобы MonitorFrame идеально сел вместо заглушки «Экран» на стойку стола
-            const float deskScale = 0.82f;
+                  const float deskScale = 0.82f;
             monitorRoot.localScale = Vector3.one * deskScale;
 
             Transform frame = monitorRoot.Find("MonitorFrame");
@@ -233,8 +242,7 @@ namespace Project.LinuxOS
             monitorRoot.position = desiredFrameWorld - frameLocal * deskScale;
             monitorRoot.rotation = Quaternion.identity;
 
-            // Скрываем статичную заглушку «Экран», чтобы не было Z-fighting и перекрытия луча клика
-            deskScreen.gameObject.SetActive(false);
+                  deskScreen.gameObject.SetActive(false);
         }
 
         private void TryAttachSleepInteractableToSofa()

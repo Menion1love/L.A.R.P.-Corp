@@ -37,10 +37,6 @@ namespace UltraLoFiPipeline
         public Vector4 colorAndIntensity;    // rgb: linear color * intensity, a: unused
     }
 
-    /// <summary>
-    /// Zero-allocation Hardware DXR Acceleration Structure (BVH) and GPU Geometry/Material Cache.
-    /// Packs unique meshes once into GPU memory and performs dirty-only BVH builds and transform updates.
-    /// </summary>
     public sealed class UltraRayTracingSceneManager : IDisposable
     {
         private struct CachedMeshSlice
@@ -123,15 +119,16 @@ namespace UltraLoFiPipeline
             string currentScenePath = UnityEngine.SceneManagement.SceneManager.GetActiveScene().path;
             int frame = Time.frameCount;
 
+            int checkInterval = Application.isPlaying ? 60 : 30;
             bool needTopologyCheck = (currentScenePath != m_LastScenePath) ||
                                      (m_TrackedInstances.Count == 0) ||
-                                     (!Application.isPlaying && (frame - m_LastHierarchyCheckFrame > 30)) ||
+                                     (frame - m_LastHierarchyCheckFrame > checkInterval) ||
                                      HasInvalidTrackedRenderers();
 
             if (needTopologyCheck)
             {
                 m_LastHierarchyCheckFrame = frame;
-                var renderers = UnityEngine.Object.FindObjectsByType<MeshRenderer>(FindObjectsSortMode.None);
+                var renderers = UnityEngine.Object.FindObjectsByType<MeshRenderer>();
                 if (currentScenePath != m_LastScenePath || renderers.Length != m_TrackedInstances.Count || HasInvalidTrackedRenderers())
                 {
                     RebuildTopology(renderers, currentScenePath);
@@ -272,7 +269,7 @@ namespace UltraLoFiPipeline
 
             // Cache scene lights once on topology rebuild
             m_TrackedLights.Clear();
-            var allLights = UnityEngine.Object.FindObjectsByType<Light>(FindObjectsSortMode.None);
+            var allLights = UnityEngine.Object.FindObjectsByType<Light>();
             for (int i = 0; i < allLights.Length; i++)
             {
                 if (allLights[i] != null && allLights[i].type != LightType.Directional)

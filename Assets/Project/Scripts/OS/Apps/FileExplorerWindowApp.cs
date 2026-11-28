@@ -7,11 +7,6 @@ using Project.LarpCore;
 
 namespace Project.LinuxOS
 {
-    /// <summary>
-    /// Проводник Linux — «My Computer»:
-    /// боковая панель разделов (Home, Desktop, Documents, Downloads, Logs, Trash),
-    /// адресная строка пути, создание новых файлов, удаление в корзину, открытие файлов двойным кликом.
-    /// </summary>
     public class FileExplorerWindowApp : MonoBehaviour
     {
         private VirtualFileSystem _vfs;
@@ -43,8 +38,7 @@ namespace Project.LinuxOS
             outerV.childForceExpandWidth = true;
             outerV.childForceExpandHeight = false;
 
-            // --- Верхняя панель навигации ---
-            var toolbar = UITheme.CreatePanel(root, "Toolbar", UITheme.LightToolbarBg);
+                  var toolbar = UITheme.CreatePanel(root, "Toolbar", UITheme.LightToolbarBg);
             UITheme.AddLayout(toolbar, prefHeight: 42);
             var th = toolbar.gameObject.AddComponent<HorizontalLayoutGroup>();
             th.spacing = 6;
@@ -80,8 +74,7 @@ namespace Project.LinuxOS
             var sep1 = UITheme.CreatePanel(root, "Sep1", UITheme.LightDivider);
             UITheme.AddLayout(sep1, prefHeight: 1);
 
-            // --- Центр: Боковая панель + Список файлов ---
-            var body = UITheme.CreatePanel(root, "Body", UITheme.LightWindowBg);
+                  var body = UITheme.CreatePanel(root, "Body", UITheme.LightWindowBg);
             UITheme.AddLayout(body, flexHeight: 1);
             var bh = body.gameObject.AddComponent<HorizontalLayoutGroup>();
             bh.spacing = 0;
@@ -90,8 +83,7 @@ namespace Project.LinuxOS
             bh.childForceExpandHeight = true;
             bh.childForceExpandWidth = false;
 
-            // Боковая панель Places (как в Thunar / Nautilus)
-            var sidebar = UITheme.CreatePanel(body, "PlacesSidebar", UITheme.LightSidebarBg);
+                  var sidebar = UITheme.CreatePanel(body, "PlacesSidebar", UITheme.LightSidebarBg);
             UITheme.AddLayout(sidebar, prefWidth: 168);
             var sv = sidebar.gameObject.AddComponent<VerticalLayoutGroup>();
             sv.spacing = 4;
@@ -125,8 +117,7 @@ namespace Project.LinuxOS
             var vSep = UITheme.CreatePanel(body, "VSep", UITheme.LightDivider);
             UITheme.AddLayout(vSep, prefWidth: 1);
 
-            // Правая часть: заголовок таблицы + скролл файлов
-            var rightCol = UITheme.CreatePanel(body, "FilesCol", UITheme.LightPaperBg);
+                  var rightCol = UITheme.CreatePanel(body, "FilesCol", UITheme.LightPaperBg);
             UITheme.AddLayout(rightCol, flexWidth: 1);
             var rv = rightCol.gameObject.AddComponent<VerticalLayoutGroup>();
             rv.spacing = 0;
@@ -156,8 +147,7 @@ namespace Project.LinuxOS
             UITheme.AddLayout(scroll, flexHeight: 1);
             _listContent = content;
 
-            // --- Нижняя строка состояния ---
-            var sep2 = UITheme.CreatePanel(root, "Sep2", UITheme.LightDivider);
+                  var sep2 = UITheme.CreatePanel(root, "Sep2", UITheme.LightDivider);
             UITheme.AddLayout(sep2, prefHeight: 1);
 
             var statusBar = UITheme.CreatePanel(root, "StatusBar", UITheme.LightToolbarBg);

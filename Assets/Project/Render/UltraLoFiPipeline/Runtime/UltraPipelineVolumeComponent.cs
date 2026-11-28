@@ -5,10 +5,6 @@ using UnityEngine.Rendering.Universal;
 
 namespace UltraLoFiPipeline
 {
-    /// <summary>
-    /// Custom VolumeComponent allowing per-scene or spatial trigger Volume overrides
-    /// of any parameter in the Ultra Lo-Fi Realistic Render Pipeline.
-    /// </summary>
     [Serializable]
     [VolumeComponentMenu("Ultra Lo-Fi Pipeline/Ultra Lo-Fi Lighting & PostFX")]
     [SupportedOnRenderPipeline(typeof(UniversalRenderPipelineAsset))]

@@ -18,7 +18,7 @@ namespace Project.LinuxOS
         public string Id;
         public string Name;
         public string FolderPath;         // e.g. "/home/nullptr/Documents"
-        public string OriginalFolderPath; // используется для восстановления из Trash
+        public string OriginalFolderPath;
         public VfsEntryType EntryType;
         public string Content;
         public int SizeBytes;
@@ -29,9 +29,6 @@ namespace Project.LinuxOS
         public bool IsFolder => EntryType == VfsEntryType.Folder;
     }
 
-    /// <summary>
-    /// Виртуальная файловая система Linux для проводника (My Computer), корзины (Trash) и просмотра файлов.
-    /// </summary>
     public class VirtualFileSystem
     {
         public const string HomePath = "/home/nullptr";
@@ -53,14 +50,12 @@ namespace Project.LinuxOS
         {
             _entries.Clear();
 
-            // Папки в /home/nullptr
-            AddFolder(HomePath, "Desktop", true);
+                  AddFolder(HomePath, "Desktop", true);
             AddFolder(HomePath, "Documents", true);
             AddFolder(HomePath, "Downloads", true);
             AddFolder(HomePath, "Logs", true);
 
-            // Файлы на рабочем столе / в документах
-            AddFile(DocumentsPath, "shift_checklist.txt", VfsEntryType.TextFile,
+                  AddFile(DocumentsPath, "shift_checklist.txt", VfsEntryType.TextFile,
                 "Памятка младшего аналитика L.A.R.P. Corp.\n" +
                 "------------------------------------------\n" +
                 "1. Проверять входящие тикеты Маркуса Стоуна до утра.\n" +
@@ -99,8 +94,7 @@ namespace Project.LinuxOS
                 "Сюда сохраняются скачанные и распарсенные архивы из Домашнего Дата-Центра.",
                 "22:00");
 
-            // Атмосферные удалённые файлы в Корзине (Trash)
-            var t1 = AddFile(TrashPath, "draft_resignation.txt", VfsEntryType.TextFile,
+                  var t1 = AddFile(TrashPath, "draft_resignation.txt", VfsEntryType.TextFile,
                 "Кому: Отдел кадров L.A.R.P. Corp.\n\n" +
                 "Прошу уволить меня по собственному желанию...\n" +
                 "[черновик удалён — слишком рано уходить, сначала нужно разобраться с архивом]",

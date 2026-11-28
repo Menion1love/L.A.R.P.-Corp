@@ -7,16 +7,9 @@ using Project.LarpCore;
 
 namespace Project.LinuxOS
 {
-    /// <summary>
-    /// Палитра и фабрика UI-элементов в стиле реального Linux-десктопа (Xfce / Ubuntu / WTTG2):
-    /// матовый сланцевый фон рабочего стола, тёмные заголовки окон, тёплый оранжевый акцент (#D9682A),
-    /// светлые читаемые рабочие панели и меню.
-    /// Шрифты: Bahnschrift (узкий игровой/UI-гротеск) + JetBrains Mono (терминал/код/логи).
-    /// </summary>
     public static class UITheme
     {
-        // --- Основные поверхности Linux OS ---
-        public static readonly Color WallpaperSlate    = new Color(0.23f, 0.27f, 0.31f, 1.00f); // #3B454F
+          public static readonly Color WallpaperSlate    = new Color(0.23f, 0.27f, 0.31f, 1.00f); // #3B454F
         public static readonly Color TaskbarBg         = new Color(0.08f, 0.08f, 0.09f, 1.00f); // #141417
         public static readonly Color TaskbarTabActive  = new Color(0.18f, 0.19f, 0.21f, 1.00f);
         public static readonly Color TaskbarTabIdle    = new Color(0.12f, 0.12f, 0.14f, 1.00f);
@@ -27,8 +20,7 @@ namespace Project.LinuxOS
         public static readonly Color WindowOrange      = new Color(0.85f, 0.41f, 0.16f, 1.00f); // #D9682A
         public static readonly Color WindowOrangeHover = new Color(0.95f, 0.50f, 0.23f, 1.00f);
 
-        // Светлые поверхности (Notes, My Computer, Wi-Fi Menu, Source Viewer)
-        public static readonly Color LightWindowBg     = new Color(0.93f, 0.94f, 0.95f, 1.00f); // #EDEFF2
+          public static readonly Color LightWindowBg     = new Color(0.93f, 0.94f, 0.95f, 1.00f); // #EDEFF2
         public static readonly Color LightPaperBg      = new Color(0.97f, 0.98f, 0.98f, 1.00f); // #F8FAFA
         public static readonly Color LightSidebarBg    = new Color(0.86f, 0.87f, 0.89f, 1.00f); // #DBDDE3
         public static readonly Color LightToolbarBg    = new Color(0.82f, 0.84f, 0.86f, 1.00f); // #D1D6DB
@@ -36,12 +28,20 @@ namespace Project.LinuxOS
         public static readonly Color LightItemSelected = new Color(0.85f, 0.41f, 0.16f, 0.24f);
         public static readonly Color LightDivider      = new Color(0.72f, 0.74f, 0.77f, 1.00f);
 
-        // Тёмные поверхности (Terminal / Bruteforce / DarkNet / HUD)
-        public static readonly Color TerminalBg        = new Color(0.09f, 0.09f, 0.10f, 1.00f); // #17171A
+        public static readonly Color TerminalBg        = new Color(0.06f, 0.07f, 0.08f, 1.00f);
         public static readonly Color TerminalGreen     = new Color(0.24f, 0.78f, 0.34f, 1.00f);
 
-        // Совместимые алиасы для существующих экранов (HUD, игровые окна)
-        public static readonly Color BgDesktop         = new Color(0.11f, 0.12f, 0.14f, 1.00f);
+        public static readonly Color HackerPanelBg     = new Color(0.14f, 0.17f, 0.20f, 1.00f);
+        public static readonly Color HackerFieldBg     = new Color(0.05f, 0.06f, 0.075f, 1.00f);
+        public static readonly Color HackerSteelBtn    = new Color(0.24f, 0.31f, 0.37f, 1.00f);
+        public static readonly Color HackerBorder      = new Color(0.27f, 0.31f, 0.36f, 1.00f);
+        public static readonly Color MarketRowBg       = new Color(0.95f, 0.96f, 0.96f, 1.00f);
+        public static readonly Color MarketIconTile    = new Color(0.29f, 0.31f, 0.34f, 1.00f);
+        public static readonly Color MarketOwnedBg     = new Color(0.64f, 0.65f, 0.67f, 1.00f);
+        public static readonly Color DossierPaperBg    = new Color(0.96f, 0.96f, 0.94f, 1.00f);
+        public static readonly Color DossierBoxBg      = new Color(0.87f, 0.87f, 0.85f, 1.00f);
+
+          public static readonly Color BgDesktop         = new Color(0.11f, 0.12f, 0.14f, 1.00f);
         public static readonly Color BgTopBar          = TaskbarBg;
         public static readonly Color BgSidebar         = new Color(0.14f, 0.15f, 0.17f, 1.00f);
         public static readonly Color BgPanel           = new Color(0.16f, 0.17f, 0.19f, 0.98f);
@@ -50,8 +50,7 @@ namespace Project.LinuxOS
         public static readonly Color BgInput           = new Color(0.09f, 0.10f, 0.11f, 1.00f);
         public static readonly Color BgModalDim        = new Color(0.04f, 0.04f, 0.05f, 0.85f);
 
-        public static readonly Color AccentCyan        = WindowOrange;                          // Единый строгий акцент
-        public static readonly Color AccentGreen       = new Color(0.24f, 0.72f, 0.38f, 1.00f);
+        public static readonly Color AccentCyan        = WindowOrange;                            public static readonly Color AccentGreen       = new Color(0.24f, 0.72f, 0.38f, 1.00f);
         public static readonly Color AccentAmber       = new Color(0.88f, 0.62f, 0.20f, 1.00f);
         public static readonly Color AccentRed         = new Color(0.82f, 0.26f, 0.26f, 1.00f);
         public static readonly Color AccentViolet      = new Color(0.45f, 0.48f, 0.56f, 1.00f);
@@ -88,10 +87,7 @@ namespace Project.LinuxOS
             }
         }
 
-        /// <summary>
-        /// Основной игровой UI-шрифт (узкий индустриальный Bahnschrift из TTF-файла Windows с полной кириллицей, без предупреждений TMP).
-        /// </summary>
-        public static TMP_FontAsset GetUiFont()
+              public static TMP_FontAsset GetUiFont()
         {
             if (_uiFont != null)
                 return _uiFont;
@@ -122,10 +118,7 @@ namespace Project.LinuxOS
             return _uiFont;
         }
 
-        /// <summary>
-        /// Моноширинный шрифт для терминала, кода, логов и путей файлов (JetBrains Mono / Consolas).
-        /// </summary>
-        public static TMP_FontAsset GetMonoFont()
+              public static TMP_FontAsset GetMonoFont()
         {
             if (_monoFont != null)
                 return _monoFont;
@@ -331,6 +324,50 @@ namespace Project.LinuxOS
             scroll.content = contentRt;
 
             return (scroll, contentRt);
+        }
+
+        public static void AttachOrangeScrollbar(ScrollRect scroll, float width = 12f)
+        {
+            if (scroll == null) return;
+            var root = scroll.GetComponent<RectTransform>();
+            if (root == null) return;
+
+            if (scroll.viewport != null)
+            {
+                scroll.viewport.offsetMax = new Vector2(-width, scroll.viewport.offsetMax.y);
+            }
+
+            var barRt = CreatePanel(root, "Scrollbar", new Color(0.05f, 0.05f, 0.06f, 1f));
+            barRt.anchorMin = new Vector2(1f, 0f);
+            barRt.anchorMax = new Vector2(1f, 1f);
+            barRt.pivot = new Vector2(1f, 0.5f);
+            barRt.anchoredPosition = Vector2.zero;
+            barRt.sizeDelta = new Vector2(width, 0f);
+
+            var slidingArea = new GameObject("SlidingArea", typeof(RectTransform));
+            slidingArea.transform.SetParent(barRt, false);
+            var saRt = slidingArea.GetComponent<RectTransform>();
+            StretchFill(saRt, 2, 2, 2, 2);
+
+            var handleRt = CreatePanel(saRt, "Handle", WindowOrange);
+            StretchFill(handleRt);
+
+            var scrollbar = barRt.gameObject.AddComponent<Scrollbar>();
+            scrollbar.direction = Scrollbar.Direction.BottomToTop;
+            scrollbar.handleRect = handleRt;
+            scrollbar.targetGraphic = handleRt.GetComponent<Image>();
+
+            scroll.verticalScrollbar = scrollbar;
+            scroll.verticalScrollbarVisibility = ScrollRect.ScrollbarVisibility.Permanent;
+        }
+
+        public static Outline AddBorder(Component target, Color color, float thickness = 1f)
+        {
+            var outline = target.gameObject.GetComponent<Outline>();
+            if (outline == null) outline = target.gameObject.AddComponent<Outline>();
+            outline.effectColor = color;
+            outline.effectDistance = new Vector2(thickness, -thickness);
+            return outline;
         }
 
         public static (RectTransform root, Image fill, TextMeshProUGUI label) CreateProgressBar(

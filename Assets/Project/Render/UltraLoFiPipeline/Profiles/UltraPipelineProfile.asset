@@ -99,8 +99,8 @@ MonoBehaviour:
   vignetteIntensity: 0.28
   vignetteSmoothness: 0.45
   vignetteColor: {r: 0.03, g: 0.02, b: 0.04, a: 1}
-  enableFilmGrain: 1
-  filmGrainIntensity: 0.04
+  enableFilmGrain: 0
+  filmGrainIntensity: 0
   filmGrainResponse: 0.8
   lensDistortion: 0
   toneMapping: 3

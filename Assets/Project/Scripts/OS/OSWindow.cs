@@ -9,11 +9,6 @@ using Project.LarpCore;
 
 namespace Project.LinuxOS
 {
-    /// <summary>
-    /// Полноценное окно Linux-подобной ОС:
-    /// перетаскивание за шапку (1:1 в World Space Canvas), фокус по клику,
-    /// сворачивание (-), разворачивание (□), закрытие (×) и изменение размера за правый нижний угол.
-    /// </summary>
     public class OSWindow : MonoBehaviour, IPointerDownHandler
     {
         public string WindowId { get; private set; }
@@ -61,16 +56,14 @@ namespace Project.LinuxOS
             RootRect.sizeDelta = initialSize;
             RootRect.anchoredPosition = initialPos;
 
-            // Внешняя тонкая рамка окна
-            var frameImg = gameObject.AddComponent<Image>();
+                  var frameImg = gameObject.AddComponent<Image>();
             frameImg.sprite = UITheme.WhiteSprite;
             frameImg.color = UITheme.WindowBorder;
 
             var inner = UITheme.CreatePanel(RootRect, "WindowInner", contentBg);
             UITheme.StretchFill(inner, 2, 2, 2, 2);
 
-            // Шапка окна (32px) — как на референсе
-            var titleBar = UITheme.CreatePanel(inner, "TitleBar", UITheme.WindowTitleActive);
+                  var titleBar = UITheme.CreatePanel(inner, "TitleBar", UITheme.WindowTitleActive);
             titleBar.anchorMin = new Vector2(0f, 1f);
             titleBar.anchorMax = new Vector2(1f, 1f);
             titleBar.pivot = new Vector2(0.5f, 1f);
@@ -78,15 +71,13 @@ namespace Project.LinuxOS
             titleBar.sizeDelta = new Vector2(0f, 34f);
             _titleBarBg = titleBar.GetComponent<Image>();
 
-            // Тонкая оранжевая полоса под заголовком (стиль WTTG2 / Ubuntu)
-            var orangeLine = UITheme.CreatePanel(titleBar, "AccentLine", UITheme.WindowOrange);
+                  var orangeLine = UITheme.CreatePanel(titleBar, "AccentLine", UITheme.WindowOrange);
             orangeLine.anchorMin = new Vector2(0f, 0f);
             orangeLine.anchorMax = new Vector2(1f, 0f);
             orangeLine.pivot = new Vector2(0.5f, 0f);
             orangeLine.sizeDelta = new Vector2(0f, 2f);
 
-            // Перетаскивание за заголовок
-            var dragger = titleBar.gameObject.AddComponent<WindowDragHandler>();
+                  var dragger = titleBar.gameObject.AddComponent<WindowDragHandler>();
             dragger.Setup(this, _desktopBounds);
 
             _titleText = UITheme.CreateText(titleBar, "TitleText", title, 17f, UITheme.TextPrimary, TextAlignmentOptions.MidlineLeft, FontStyles.Bold);
@@ -95,8 +86,7 @@ namespace Project.LinuxOS
             _titleText.rectTransform.offsetMin = new Vector2(12f, 2f);
             _titleText.rectTransform.offsetMax = new Vector2(-104f, 0f);
 
-            // Кнопки управления окном (- □ ×) в фирменном оранжевом стиле
-            var btnRow = UITheme.CreatePanel(titleBar, "Controls", new Color(0, 0, 0, 0));
+                  var btnRow = UITheme.CreatePanel(titleBar, "Controls", new Color(0, 0, 0, 0));
             btnRow.anchorMin = new Vector2(1f, 0f);
             btnRow.anchorMax = new Vector2(1f, 1f);
             btnRow.pivot = new Vector2(1f, 0.5f);
@@ -117,12 +107,10 @@ namespace Project.LinuxOS
                 CreateChromeButton(btnRow, "MaxBtn", "[]", ToggleMaximize);
             CreateChromeButton(btnRow, "CloseBtn", "X", Close);
 
-            // Контент окна ниже шапки
-            ContentRoot = UITheme.CreatePanel(inner, "Content", contentBg);
+                  ContentRoot = UITheme.CreatePanel(inner, "Content", contentBg);
             UITheme.StretchFill(ContentRoot, 0, 0, 0, 34);
 
-            // Уголок ресайза (правый нижний) — спрайт вместо Unicode-символа, чтобы не было предупреждений TMP
-            if (allowResize)
+                  if (allowResize)
             {
                 var resizeGrip = UITheme.CreatePanel(inner, "ResizeGrip", new Color(0, 0, 0, 0));
                 resizeGrip.anchorMin = new Vector2(1f, 0f);
@@ -231,8 +219,7 @@ namespace Project.LinuxOS
             Rect b = _desktopBounds.rect;
             Vector2 halfSize = RootRect.sizeDelta * 0.5f;
 
-            // Оставляем как минимум шапку окна видимой внутри рабочего стола
-            float minX = b.xMin - halfSize.x + 80f;
+                  float minX = b.xMin - halfSize.x + 80f;
             float maxX = b.xMax + halfSize.x - 80f;
             float minY = b.yMin - halfSize.y + 42f;
             float maxY = b.yMax - halfSize.y;
@@ -330,8 +317,7 @@ namespace Project.LinuxOS
                     float dw = newW - _startSize.x;
                     float dh = newH - _startSize.y;
 
-                    // Оставляем верхний левый угол окна на месте при изменении размера
-                    _window.RootRect.sizeDelta = new Vector2(newW, newH);
+                                  _window.RootRect.sizeDelta = new Vector2(newW, newH);
                     _window.RootRect.anchoredPosition = new Vector2(_startPos.x + dw * 0.5f, _startPos.y - dh * 0.5f);
                     _window.ClampInsideBounds();
                 }
@@ -339,9 +325,6 @@ namespace Project.LinuxOS
         }
     }
 
-    /// <summary>
-    /// Менеджер окон рабочего стола: хранит список открытых/свёрнутых окон, управляет Z-порядком и синхронизацией с таскбаром.
-    /// </summary>
     public class OSWindowManager
     {
         private readonly RectTransform _windowsLayer;

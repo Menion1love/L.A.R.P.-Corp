@@ -7,10 +7,6 @@ using Project.LinuxOS;
 
 namespace Project.LarpCore
 {
-    /// <summary>
-    /// Универсальный интерактивный объект в квартире (входная дверь, шкаф, энергетик на столе):
-    /// клик ЛКМ (с авто-подходом персонажа) или клавиша E рядом.
-    /// </summary>
     public class RoomPropInteractable : MonoBehaviour
     {
         public static readonly List<RoomPropInteractable> All = new List<RoomPropInteractable>();

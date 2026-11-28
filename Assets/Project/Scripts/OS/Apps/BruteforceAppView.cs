@@ -8,11 +8,6 @@ using Project.LarpCore;
 
 namespace Project.LinuxOS
 {
-    /// <summary>
-    /// Приложение «Bruteforce & Обход защитной системы» — Шаги 4 и 5 Core Loop:
-    /// ввод собранного ключа, запуск брутфорса с прогресс-баром, мини-игра обхода узлов на время,
-    /// рост Trace при ошибках/затягивании и «Аварийный сброс сессии».
-    /// </summary>
     public class BruteforceAppView : MonoBehaviour
     {
         private static readonly string[] SafeSignatures =
@@ -77,105 +72,108 @@ namespace Project.LinuxOS
 
         public void Initialize(LarpDesktopOS desktop, RectTransform root)
         {
+            var bg = root.GetComponent<Image>();
+            if (bg != null) bg.color = UITheme.TerminalBg;
+
             _desktop = desktop;
 
             var v = root.gameObject.AddComponent<VerticalLayoutGroup>();
-            v.spacing = 12;
-            v.padding = new RectOffset(18, 18, 14, 14);
+            v.spacing = 10;
+            v.padding = new RectOffset(14, 14, 12, 12);
             v.childControlWidth = true;
             v.childControlHeight = true;
             v.childForceExpandWidth = true;
             v.childForceExpandHeight = false;
 
-            var title = UITheme.CreateText(root, "Title", "BRUTEFORCE & ОБХОД ЗАЩИТНОЙ СИСТЕМЫ (BYPASS SECURITY)", 23, UITheme.AccentCyan, TextAlignmentOptions.MidlineLeft, FontStyles.Bold);
-            UITheme.AddLayout(title, prefHeight: 34);
+            var title = UITheme.CreateText(root, "Title", "skyBREAK // BRUTEFORCE & FIREWALL BYPASS", 16, UITheme.TerminalGreen, TextAlignmentOptions.MidlineLeft, FontStyles.Bold, monospace: true);
+            UITheme.AddLayout(title, prefHeight: 24);
 
-            // Выбор сервера
             _serverSelectRow = UITheme.CreatePanel(root, "SrvRow", new Color(0, 0, 0, 0));
-            UITheme.AddLayout(_serverSelectRow, prefHeight: 46);
+            UITheme.AddLayout(_serverSelectRow, prefHeight: 36);
             var sh = _serverSelectRow.gameObject.AddComponent<HorizontalLayoutGroup>();
-            sh.spacing = 12;
+            sh.spacing = 8;
             sh.childControlWidth = true;
             sh.childControlHeight = true;
             sh.childForceExpandWidth = true;
             sh.childForceExpandHeight = true;
 
-            // Строка ввода ключа и запуска
-            var controlPanel = UITheme.CreatePanel(root, "ControlPanel", UITheme.BgPanel);
-            UITheme.AddLayout(controlPanel, prefHeight: 112);
+            var controlPanel = UITheme.CreatePanel(root, "ControlPanel", UITheme.HackerPanelBg);
+            UITheme.AddLayout(controlPanel, prefHeight: 88);
+            UITheme.AddBorder(controlPanel, UITheme.HackerBorder, 1f);
             var cv = controlPanel.gameObject.AddComponent<VerticalLayoutGroup>();
-            cv.spacing = 8;
-            cv.padding = new RectOffset(14, 14, 10, 10);
+            cv.spacing = 6;
+            cv.padding = new RectOffset(12, 12, 8, 8);
             cv.childControlWidth = true;
             cv.childControlHeight = true;
             cv.childForceExpandWidth = true;
             cv.childForceExpandHeight = false;
 
-            _serverInfoText = UITheme.CreateText(controlPanel, "SrvInfo", "", 17, UITheme.TextMuted);
-            UITheme.AddLayout(_serverInfoText, prefHeight: 28);
+            _serverInfoText = UITheme.CreateText(controlPanel, "SrvInfo", "", 13, UITheme.TextMuted, TextAlignmentOptions.MidlineLeft, FontStyles.Normal, monospace: true);
+            UITheme.AddLayout(_serverInfoText, prefHeight: 22);
 
             var keyRow = UITheme.CreatePanel(controlPanel, "KeyRow", new Color(0, 0, 0, 0));
-            UITheme.AddLayout(keyRow, prefHeight: 52);
+            UITheme.AddLayout(keyRow, prefHeight: 40);
             var kh = keyRow.gameObject.AddComponent<HorizontalLayoutGroup>();
-            kh.spacing = 10;
+            kh.spacing = 8;
             kh.childControlWidth = true;
             kh.childControlHeight = true;
             kh.childForceExpandHeight = true;
             kh.childForceExpandWidth = false;
 
-            _keyInput = UITheme.CreateInputField(keyRow, "KeyInput", "Введите ключ (например, LARP-7419-ROOT)...", 19);
+            _keyInput = UITheme.CreateInputField(keyRow, "KeyInput", "LARP-XXXX-ROOT", 15, lightStyle: false, monospace: true);
+            UITheme.AddBorder(_keyInput, UITheme.HackerBorder, 1f);
             UITheme.AddLayout(_keyInput, flexWidth: 1);
 
-            _pasteKeyBtn = UITheme.CreateButton(keyRow, "PasteBtn", "Вставить из Декодера", UITheme.BgCardHover, UITheme.AccentCyan, 16, PasteAssembledKey);
-            UITheme.AddLayout(_pasteKeyBtn, prefWidth: 250);
+            _pasteKeyBtn = UITheme.CreateButton(keyRow, "PasteBtn", "PASTE KEY", UITheme.HackerSteelBtn, Color.white, 13, PasteAssembledKey, monospace: true);
+            UITheme.AddLayout(_pasteKeyBtn, prefWidth: 120);
 
-            _startBruteBtn = UITheme.CreateButton(keyRow, "StartBtn", "ЗАПУСТИТЬ BRUTEFORCE", UITheme.AccentGreen, UITheme.TextDark, 17, StartBreachAttempt);
-            UITheme.AddLayout(_startBruteBtn, prefWidth: 270);
+            _startBruteBtn = UITheme.CreateButton(keyRow, "StartBtn", "EXECUTE BREACH", UITheme.WindowOrange, Color.white, 14, StartBreachAttempt, monospace: true);
+            UITheme.AddLayout(_startBruteBtn, prefWidth: 175);
 
-            _abortBtn = UITheme.CreateButton(keyRow, "AbortBtn", "АВАРИЙНЫЙ СБРОС", UITheme.AccentRed, UITheme.TextPrimary, 16, EmergencyAbort);
-            UITheme.AddLayout(_abortBtn, prefWidth: 220);
+            _abortBtn = UITheme.CreateButton(keyRow, "AbortBtn", "ABORT", UITheme.AccentRed, Color.white, 13, EmergencyAbort, monospace: true);
+            UITheme.AddLayout(_abortBtn, prefWidth: 100);
 
-            // Прогресс скачивания + таймер
-            var telemetryRow = UITheme.CreatePanel(root, "TelemetryRow", UITheme.BgPanel);
-            UITheme.AddLayout(telemetryRow, prefHeight: 58);
+            var telemetryRow = UITheme.CreatePanel(root, "TelemetryRow", UITheme.HackerPanelBg);
+            UITheme.AddLayout(telemetryRow, prefHeight: 44);
+            UITheme.AddBorder(telemetryRow, UITheme.HackerBorder, 1f);
             var th = telemetryRow.gameObject.AddComponent<HorizontalLayoutGroup>();
-            th.spacing = 16;
-            th.padding = new RectOffset(14, 14, 10, 10);
+            th.spacing = 12;
+            th.padding = new RectOffset(10, 10, 6, 6);
             th.childControlWidth = true;
             th.childControlHeight = true;
             th.childForceExpandHeight = true;
             th.childForceExpandWidth = false;
 
-            var (barRoot, barFill, barLabel) = UITheme.CreateProgressBar(telemetryRow, "DownloadBar", UITheme.BgDesktop, UITheme.AccentCyan, "Скачивание: 0%", 17);
+            var (barRoot, barFill, barLabel) = UITheme.CreateProgressBar(telemetryRow, "DownloadBar", UITheme.HackerFieldBg, UITheme.TerminalGreen, "DUMP: 0%", 14);
             UITheme.AddLayout(barRoot, flexWidth: 1);
             _downloadFill = barFill;
             _downloadLabel = barLabel;
 
-            _timerText = UITheme.CreateText(telemetryRow, "Timer", "ТАЙМЕР: --:--", 24, UITheme.AccentAmber, TextAlignmentOptions.Center, FontStyles.Bold);
-            UITheme.AddLayout(_timerText, prefWidth: 240);
+            _timerText = UITheme.CreateText(telemetryRow, "Timer", "TTL --:--", 18, UITheme.AccentAmber, TextAlignmentOptions.Center, FontStyles.Bold, monospace: true);
+            UITheme.AddLayout(_timerText, prefWidth: 165);
 
-            // Поле мини-игры Bypass Security
-            var gamePanel = UITheme.CreatePanel(root, "BypassPanel", UITheme.BgDesktop);
+            var gamePanel = UITheme.CreatePanel(root, "BypassPanel", new Color(0.04f, 0.045f, 0.05f, 1f));
             UITheme.AddLayout(gamePanel, flexHeight: 1);
+            UITheme.AddBorder(gamePanel, UITheme.HackerBorder, 1f);
             var gv = gamePanel.gameObject.AddComponent<VerticalLayoutGroup>();
-            gv.spacing = 12;
-            gv.padding = new RectOffset(18, 18, 14, 14);
+            gv.spacing = 8;
+            gv.padding = new RectOffset(14, 14, 10, 10);
             gv.childControlWidth = true;
             gv.childControlHeight = true;
             gv.childForceExpandWidth = true;
             gv.childForceExpandHeight = false;
 
-            _statusBanner = UITheme.CreateText(gamePanel, "Banner", "Вставьте ключ доступа и запустите Bruteforce, чтобы начать обход защиты.", 19, UITheme.TextPrimary, TextAlignmentOptions.Center, FontStyles.Bold);
-            UITheme.AddLayout(_statusBanner, prefHeight: 34);
+            _statusBanner = UITheme.CreateText(gamePanel, "Banner", "> Ready. Paste assembled access key and execute breach.", 14, UITheme.TerminalGreen, TextAlignmentOptions.MidlineLeft, FontStyles.Normal, monospace: true);
+            UITheme.AddLayout(_statusBanner, prefHeight: 26);
 
-            _targetSigText = UITheme.CreateText(gamePanel, "TargetSig", "", 22, UITheme.AccentGreen, TextAlignmentOptions.Center, FontStyles.Bold);
-            UITheme.AddLayout(_targetSigText, prefHeight: 38);
+            _targetSigText = UITheme.CreateText(gamePanel, "TargetSig", "", 16, UITheme.WindowOrange, TextAlignmentOptions.Center, FontStyles.Bold, monospace: true);
+            UITheme.AddLayout(_targetSigText, prefHeight: 28);
 
-            _gridContainer = UITheme.CreatePanel(gamePanel, "NodeGrid", new Color(0.04f, 0.08f, 0.07f, 1f));
+            _gridContainer = UITheme.CreatePanel(gamePanel, "NodeGrid", new Color(0.03f, 0.035f, 0.04f, 1f));
             UITheme.AddLayout(_gridContainer, flexHeight: 1);
             var gh = _gridContainer.gameObject.AddComponent<HorizontalLayoutGroup>();
-            gh.spacing = 18;
-            gh.padding = new RectOffset(22, 22, 20, 20);
+            gh.spacing = 12;
+            gh.padding = new RectOffset(14, 14, 14, 14);
             gh.childControlWidth = true;
             gh.childControlHeight = true;
             gh.childForceExpandWidth = true;
@@ -212,8 +210,8 @@ namespace Project.LinuxOS
 
             if (_timerText != null)
             {
-                _timerText.text = $"ТАЙМЕР: 00:{sec:00}";
-                _timerText.color = sec <= 6 ? UITheme.AccentRed : (sec <= 12 ? UITheme.AccentAmber : UITheme.AccentGreen);
+                _timerText.text = $"TTL 00:{sec:00}";
+                _timerText.color = sec <= 6 ? UITheme.AccentRed : (sec <= 12 ? UITheme.AccentAmber : UITheme.TerminalGreen);
             }
 
             if (sec <= 5 && sec > 0 && sec != _lastTickSecond)
@@ -226,10 +224,10 @@ namespace Project.LinuxOS
             {
                 _isBreaching = false;
                 gm.AddTrace(22, "Истёк таймер обхода файрвола");
-                _statusBanner.text = "<color=#FF4B5C>ВРЕМЯ ВЫШЛО! Защита сбросила соединение (+22% Trace). Попробуйте снова или очистите логи.</color>";
+                _statusBanner.text = "<color=#D14343>> TIMEOUT! Firewall dropped socket (+22% Trace).</color>";
                 _targetSigText.text = "";
                 UITheme.SetBarFill(_downloadFill, 0f);
-                _downloadLabel.text = "Скачивание прервано (таймаут)";
+                _downloadLabel.text = "DUMP ABORTED (TIMEOUT)";
                 Refresh();
             }
         }
@@ -258,15 +256,17 @@ namespace Project.LinuxOS
             if (PlayerState.Instance != null && !PlayerState.Instance.IsWifiConnected)
             {
                 AudioFeedbackManager.Instance?.PlayErrorBuzzer();
-                _statusBanner.text = "<color=#D14343>Нет подключения к Wi-Fi! Подключитесь к открытой сети в правом верхнем углу таскбара.</color>";
+                _statusBanner.text = "<color=#D14343>> ERROR: wlan0 offline. Подключитесь к Wi-Fi в таскбаре.</color>";
                 return;
             }
 
             if (Day1StoryController.Instance != null && !Day1StoryController.Instance.CanStartBruteforceNow(out string tutBlock))
             {
                 AudioFeedbackManager.Instance?.PlayErrorBuzzer();
-                _statusBanner.text = $"<color=#D14343>{tutBlock}</color>";
+                _statusBanner.text = $"<color=#D9682A>> {tutBlock}</color>";
                 gm.PostToast(tutBlock);
+                if (Day1StoryController.Instance.Stage == Day1Stage.TutorialTraceProxy)
+                    _desktop?.OpenProxyWindow();
                 return;
             }
 
@@ -274,7 +274,7 @@ namespace Project.LinuxOS
             if (!gm.CanStartHack(srv, out string blockReason))
             {
                 AudioFeedbackManager.Instance?.PlayErrorBuzzer();
-                _statusBanner.text = $"<color=#FF4B5C>{blockReason}</color>";
+                _statusBanner.text = $"<color=#D14343>> {blockReason}</color>";
                 gm.PostToast(blockReason);
                 return;
             }
@@ -283,12 +283,11 @@ namespace Project.LinuxOS
             if (!string.Equals(entered, srv.RequiredKey, StringComparison.OrdinalIgnoreCase))
             {
                 AudioFeedbackManager.Instance?.PlayErrorBuzzer();
-                _statusBanner.text = "<color=#FF4B5C>НЕВЕРНЫЙ КЛЮЧ ДОСТУПА! Соберите и расшифруйте все 3 части ключа в «Декодере».</color>";
+                _statusBanner.text = "<color=#D14343>> AUTH REJECTED: неверный ключ. Проверьте Decoder.</color>";
                 gm.PostToast("Неверный ключ доступа для выбранного сервера.");
                 return;
             }
 
-            // Запускаем мини-игру обхода защиты! Чем выше сложность и Trace, тем меньше времени и больше столбцов
             _isBreaching = true;
             _totalSteps = Mathf.Clamp(3 + srv.Difficulty, 4, 5);
             _currentStep = 0;
@@ -298,8 +297,8 @@ namespace Project.LinuxOS
             _lastTickSecond = -1;
 
             UITheme.SetBarFill(_downloadFill, 0f);
-            _downloadLabel.text = $"Скачивание {srv.IpAddress}: 0% (обход 0/{_totalSteps})";
-            _statusBanner.text = "<color=#FFB84D>ЗАЩИТА КОРПОРАЦИИ АКТИВИРОВАНА! Проведите сигнал от START к ACCESS по открытому порту!</color>";
+            _downloadLabel.text = $"DUMP {srv.IpAddress}: 0% (0/{_totalSteps})";
+            _statusBanner.text = "<color=#E69F38>> FIREWALL ACTIVE: route packet from START to ACCESS via open port.</color>";
 
             BuildMinigameGrid();
             UpdateActiveStepPrompt();
@@ -313,10 +312,10 @@ namespace Project.LinuxOS
             UITheme.ClearChildren(_gridContainer);
             _cells.Clear();
             UITheme.SetBarFill(_downloadFill, 0f);
-            _downloadLabel.text = "Сессия экстренно сброшена";
-            _timerText.text = "ТАЙМЕР: --:--";
+            _downloadLabel.text = "SESSION DROPPED";
+            _timerText.text = "TTL --:--";
             _targetSigText.text = "";
-            _statusBanner.text = "<color=#00D4FF>АВАРИЙНЫЙ СБРОС СЕССИИ: соединение разорвано без роста Trace. Прогресс скачивания потерян.</color>";
+            _statusBanner.text = "<color=#D9682A>> ABORTED: socket closed cleanly. No Trace increase.</color>";
             GameManager.Instance?.PostToast("Аварийный сброс сессии выполнен. Тревога не выросла.");
             Refresh();
         }
@@ -326,28 +325,27 @@ namespace Project.LinuxOS
             UITheme.ClearChildren(_gridContainer);
             _cells.Clear();
 
-            // Колонка START
-            var startCol = UITheme.CreatePanel(_gridContainer, "StartCol", new Color(0.06f, 0.22f, 0.14f, 1f));
-            UITheme.AddLayout(startCol, prefWidth: 110);
-            var startTxt = UITheme.CreateText(startCol, "Txt", "START\n>", 20, UITheme.AccentGreen, TextAlignmentOptions.Center, FontStyles.Bold);
+            var startCol = UITheme.CreatePanel(_gridContainer, "StartCol", new Color(0.08f, 0.16f, 0.10f, 1f));
+            UITheme.AddBorder(startCol, UITheme.TerminalGreen, 1f);
+            UITheme.AddLayout(startCol, prefWidth: 88);
+            var startTxt = UITheme.CreateText(startCol, "Txt", "START\n>>", 16, UITheme.TerminalGreen, TextAlignmentOptions.Center, FontStyles.Bold, monospace: true);
             UITheme.StretchFill(startTxt.rectTransform);
 
-            // Столбцы узлов
             var rng = new System.Random();
             for (int col = 0; col < _totalSteps; col++)
             {
-                var colPanel = UITheme.CreatePanel(_gridContainer, "Col_" + col, new Color(0.06f, 0.10f, 0.13f, 0.7f));
+                var colPanel = UITheme.CreatePanel(_gridContainer, "Col_" + col, new Color(0.08f, 0.10f, 0.12f, 1f));
                 UITheme.AddLayout(colPanel, flexWidth: 1);
                 var colV = colPanel.gameObject.AddComponent<VerticalLayoutGroup>();
-                colV.spacing = 14;
-                colV.padding = new RectOffset(10, 10, 12, 12);
+                colV.spacing = 10;
+                colV.padding = new RectOffset(8, 8, 8, 8);
                 colV.childControlWidth = true;
                 colV.childControlHeight = true;
                 colV.childForceExpandWidth = true;
                 colV.childForceExpandHeight = true;
 
-                var colHdr = UITheme.CreateText(colPanel, "Hdr", $"УЗЕЛ #{col + 1}", 15, UITheme.TextMuted, TextAlignmentOptions.Center, FontStyles.Bold);
-                UITheme.AddLayout(colHdr, prefHeight: 24);
+                var colHdr = UITheme.CreateText(colPanel, "Hdr", $"HOP 0{col + 1}", 12, UITheme.TextMuted, TextAlignmentOptions.Center, FontStyles.Bold, monospace: true);
+                UITheme.AddLayout(colHdr, prefHeight: 20);
 
                 int safeRow = rng.Next(0, 3);
                 string safeSig = SafeSignatures[rng.Next(0, SafeSignatures.Length)];
@@ -367,7 +365,7 @@ namespace Project.LinuxOS
                         while (!usedTraps.Add(sig));
                     }
 
-                    var nodeBtn = UITheme.CreateButton(colPanel, $"Node_{col}_{row}", sig, UITheme.BgCard, UITheme.TextPrimary, 16, null);
+                    var nodeBtn = UITheme.CreateButton(colPanel, $"Node_{col}_{row}", sig, UITheme.HackerPanelBg, UITheme.TextPrimary, 13, null, monospace: true);
                     var cell = new NodeCell
                     {
                         Col = col,
@@ -384,10 +382,10 @@ namespace Project.LinuxOS
                 }
             }
 
-            // Колонка ACCESS
-            var endCol = UITheme.CreatePanel(_gridContainer, "AccessCol", new Color(0.10f, 0.14f, 0.22f, 1f));
-            UITheme.AddLayout(endCol, prefWidth: 120);
-            var endTxt = UITheme.CreateText(endCol, "Txt", ">\nACCESS", 20, UITheme.AccentCyan, TextAlignmentOptions.Center, FontStyles.Bold);
+            var endCol = UITheme.CreatePanel(_gridContainer, "AccessCol", new Color(0.16f, 0.10f, 0.06f, 1f));
+            UITheme.AddBorder(endCol, UITheme.WindowOrange, 1f);
+            UITheme.AddLayout(endCol, prefWidth: 92);
+            var endTxt = UITheme.CreateText(endCol, "Txt", ">>\nROOT", 16, UITheme.WindowOrange, TextAlignmentOptions.Center, FontStyles.Bold, monospace: true);
             UITheme.StretchFill(endTxt.rectTransform);
 
             UpdateColumnVisuals();
@@ -397,7 +395,7 @@ namespace Project.LinuxOS
         {
             var safeCell = _cells.FirstOrDefault(c => c.Col == _currentStep && c.IsSafe);
             _currentTargetSig = safeCell != null ? safeCell.Signature : "";
-            _targetSigText.text = $"ШАГ {_currentStep + 1}/{_totalSteps} — ВЫБЕРИТЕ ОТКРЫТЫЙ УЗЕЛ:  <color=#00D4FF>[ {_currentTargetSig} ]</color>";
+            _targetSigText.text = $"HOP {_currentStep + 1}/{_totalSteps}  ->  SELECT PORT:  <color=#3DB861>[ {_currentTargetSig} ]</color>";
         }
 
         private void UpdateColumnVisuals()
@@ -406,25 +404,25 @@ namespace Project.LinuxOS
             {
                 if (cell.Solved)
                 {
-                    cell.Bg.color = new Color(0.10f, 0.48f, 0.26f, 1f);
+                    cell.Bg.color = new Color(0.11f, 0.36f, 0.18f, 1f);
                     cell.Label.color = UITheme.TextPrimary;
                     cell.Btn.interactable = false;
                 }
                 else if (cell.Failed)
                 {
-                    cell.Bg.color = new Color(0.55f, 0.12f, 0.16f, 1f);
+                    cell.Bg.color = new Color(0.45f, 0.12f, 0.14f, 1f);
                     cell.Label.color = UITheme.TextPrimary;
                     cell.Btn.interactable = false;
                 }
                 else if (cell.Col == _currentStep)
                 {
-                    cell.Bg.color = new Color(0.16f, 0.24f, 0.34f, 1f);
-                    cell.Label.color = UITheme.TextPrimary;
+                    cell.Bg.color = UITheme.HackerSteelBtn;
+                    cell.Label.color = Color.white;
                     cell.Btn.interactable = true;
                 }
                 else
                 {
-                    cell.Bg.color = new Color(0.08f, 0.10f, 0.14f, 0.85f);
+                    cell.Bg.color = new Color(0.09f, 0.11f, 0.13f, 0.9f);
                     cell.Label.color = UITheme.TextMuted;
                     cell.Btn.interactable = false;
                 }
@@ -447,17 +445,16 @@ namespace Project.LinuxOS
 
                 float progress = (float)_currentStep / _totalSteps;
                 UITheme.SetBarFill(_downloadFill, progress);
-                _downloadLabel.text = $"Скачивание: {Mathf.RoundToInt(progress * 100f)}% (обход {_currentStep}/{_totalSteps})";
+                _downloadLabel.text = $"DUMP: {Mathf.RoundToInt(progress * 100f)}% ({_currentStep}/{_totalSteps})";
 
                 if (_currentStep >= _totalSteps)
                 {
-                    // Победа!
                     _isBreaching = false;
                     UpdateColumnVisuals();
-                    _targetSigText.text = "<color=#2EE676>[OK] ACCESS GRANTED! Сырые данные отправлены в Домашний Дата-Центр!</color>";
-                    _statusBanner.text = "<color=#2EE676>ВЗЛОМ УСПЕШЕН! Откройте вкладку «Дата-Центр», чтобы отслеживать парсинг и выбрать путь.</color>";
-                    _timerText.text = "ГОТОВО";
-                    _timerText.color = UITheme.AccentGreen;
+                    _targetSigText.text = "<color=#3DB861>[OK] ACCESS GRANTED // RAW ARCHIVE SENT TO DATA CENTER</color>";
+                    _statusBanner.text = "<color=#3DB861>> Breach complete. Open Data Center to parse archive.</color>";
+                    _timerText.text = "DONE";
+                    _timerText.color = UITheme.TerminalGreen;
 
                     gm.CompleteHackAndStartParsing(_selectedServerId);
                     RefreshControlsState();
@@ -469,11 +466,10 @@ namespace Project.LinuxOS
             }
             else
             {
-                // Ошибка: ловушка ICE!
                 cell.Failed = true;
                 _timeRemaining = Mathf.Max(0.5f, _timeRemaining - 2f);
                 gm.AddTrace(18, $"Ошибка узла ({cell.Signature})");
-                _statusBanner.text = $"<color=#FF4B5C>СРАБОТАЛА ЛОВУШКА {cell.Signature}! Trace +18%, время -2с! Ищите: {_currentTargetSig}</color>";
+                _statusBanner.text = $"<color=#D14343>> ICE TRAP {cell.Signature}! Trace +18%, TTL -2s! Target: {_currentTargetSig}</color>";
                 UpdateColumnVisuals();
             }
         }
@@ -491,27 +487,25 @@ namespace Project.LinuxOS
             foreach (var srv in visible)
             {
                 bool active = srv.Id == _selectedServerId;
-                string tag = srv.IsHacked ? " [СКАЧАН]" : (gm.IsServerKeyComplete(srv.Id) ? " [КЛЮЧ ГОТОВ]" : " [НЕТ КЛЮЧА]");
+                string tag = srv.IsHacked ? " [DUMPED]" : (gm.IsServerKeyComplete(srv.Id) ? " [KEY OK]" : " [LOCKED]");
                 string idCopy = srv.Id;
                 var btn = UITheme.CreateButton(
                     _serverSelectRow,
                     "BSrv_" + srv.Id,
                     srv.DisplayName + tag,
-                    active ? UITheme.AccentCyan : UITheme.BgCard,
-                    active ? UITheme.TextDark : UITheme.TextPrimary,
-                    16,
+                    active ? UITheme.WindowOrange : UITheme.HackerSteelBtn,
+                    Color.white,
+                    13,
                     () =>
                     {
                         if (!_isBreaching)
                         {
                             _selectedServerId = idCopy;
-                            if (gm.IsServerKeyComplete(idCopy))
-                                _keyInput.text = gm.GetAssembledKey(idCopy);
-                            else
-                                _keyInput.text = string.Empty;
+                            _keyInput.text = gm.IsServerKeyComplete(idCopy) ? gm.GetAssembledKey(idCopy) : string.Empty;
                             Refresh();
                         }
-                    });
+                    },
+                    monospace: true);
                 btn.interactable = !_isBreaching;
             }
 
@@ -519,26 +513,28 @@ namespace Project.LinuxOS
             if (currentSrv != null)
             {
                 string keyState = gm.IsServerKeyComplete(currentSrv.Id)
-                    ? $"<color=#2EE676>Ключ собран: {gm.GetAssembledKey(currentSrv.Id)}</color>"
-                    : "<color=#FFB84D>Ключ ещё не собран (проверьте Браузер и Декодер)</color>";
-                _serverInfoText.text = $"IP: {currentSrv.IpAddress}  |  Сложность: {currentSrv.Difficulty}/3  |  Усталость: +{currentSrv.FatigueCost}%  |  {keyState}";
+                    ? $"<color=#3DB861>KEY: {gm.GetAssembledKey(currentSrv.Id)}</color>"
+                    : "<color=#E69F38>KEY INCOMPLETE</color>";
+                _serverInfoText.text = $"HOST {currentSrv.IpAddress}  |  SEC LV.{currentSrv.Difficulty}  |  FATIGUE +{currentSrv.FatigueCost}%  |  {keyState}";
 
                 if (!_isBreaching && currentSrv.IsHacked)
                 {
                     UITheme.ClearChildren(_gridContainer);
-                    var doneBox = UITheme.CreatePanel(_gridContainer, "DoneBox", UITheme.BgPanel);
+                    var doneBox = UITheme.CreatePanel(_gridContainer, "DoneBox", UITheme.HackerPanelBg);
+                    UITheme.AddBorder(doneBox, UITheme.TerminalGreen, 1f);
                     var dv = doneBox.gameObject.AddComponent<VerticalLayoutGroup>();
-                    dv.spacing = 16;
-                    dv.padding = new RectOffset(30, 30, 30, 30);
+                    dv.spacing = 12;
+                    dv.padding = new RectOffset(24, 24, 24, 24);
                     dv.childAlignment = TextAnchor.MiddleCenter;
                     dv.childControlWidth = true;
                     dv.childControlHeight = true;
+                    dv.childForceExpandWidth = false;
 
-                    var txt = UITheme.CreateText(doneBox, "DoneInfo", $"[OK] Сервер {currentSrv.DisplayName} уже взломан.\nСырые данные переданы в Домашний Дата-Центр.", 22, UITheme.AccentGreen, TextAlignmentOptions.Center, FontStyles.Bold);
-                    UITheme.AddLayout(txt, prefHeight: 80);
+                    var txt = UITheme.CreateText(doneBox, "DoneInfo", $"[OK] {currentSrv.DisplayName} EXFILTRATED\nСырой архив передан в Домашний Дата-Центр.", 17, UITheme.TerminalGreen, TextAlignmentOptions.Center, FontStyles.Bold, monospace: true);
+                    UITheme.AddLayout(txt, prefHeight: 58, prefWidth: 520);
 
-                    var goDc = UITheme.CreateButton(doneBox, "GoDC", "Перейти в Домашний Дата-Центр →", UITheme.AccentCyan, UITheme.TextDark, 20, () => _desktop.SwitchTab(LarpDesktopOS.AppTab.DataCenter));
-                    UITheme.AddLayout(goDc, prefHeight: 58, prefWidth: 440);
+                    var goDc = UITheme.CreateButton(doneBox, "GoDC", "OPEN DATA CENTER", UITheme.WindowOrange, Color.white, 15, () => _desktop.SwitchTab(LarpDesktopOS.AppTab.DataCenter), monospace: true);
+                    UITheme.AddLayout(goDc, prefHeight: 42, prefWidth: 260);
                 }
             }
 

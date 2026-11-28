@@ -6,10 +6,6 @@ using Project.LarpCore;
 
 namespace Project.LinuxOS
 {
-    /// <summary>
-    /// Приложение «Notes» — точный референс из левого нижнего угла скриншотов:
-    /// чистый светлый лист с заметками и строка ввода «Enter note...» снизу (добавление по Enter).
-    /// </summary>
     public class NotesWindowApp : MonoBehaviour
     {
         private readonly List<string> _notes = new List<string>
@@ -31,16 +27,14 @@ namespace Project.LinuxOS
             v.childForceExpandWidth = true;
             v.childForceExpandHeight = false;
 
-            // Чистый белый лист заметок
-            var (scroll, content) = UITheme.CreateVerticalScrollView(root, "NotesScroll", UITheme.LightPaperBg, 4f, 10);
+                  var (scroll, content) = UITheme.CreateVerticalScrollView(root, "NotesScroll", UITheme.LightPaperBg, 4f, 10);
             UITheme.AddLayout(scroll, flexHeight: 1);
             _listContent = content;
 
             var sep = UITheme.CreatePanel(root, "Sep", UITheme.LightDivider);
             UITheme.AddLayout(sep, prefHeight: 1);
 
-            // Нижняя строка ввода (как на референсе: "Enter note...")
-            var inputBar = UITheme.CreatePanel(root, "InputBar", UITheme.LightWindowBg);
+                  var inputBar = UITheme.CreatePanel(root, "InputBar", UITheme.LightWindowBg);
             UITheme.AddLayout(inputBar, prefHeight: 42);
             var h = inputBar.gameObject.AddComponent<HorizontalLayoutGroup>();
             h.spacing = 6;

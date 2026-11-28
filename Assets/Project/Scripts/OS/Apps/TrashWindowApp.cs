@@ -6,10 +6,6 @@ using Project.LarpCore;
 
 namespace Project.LinuxOS
 {
-    /// <summary>
-    /// Приложение «Trash» (Корзина):
-    /// просмотр удалённых файлов, восстановление в исходную папку, удаление навсегда и очистка корзины.
-    /// </summary>
     public class TrashWindowApp : MonoBehaviour
     {
         private VirtualFileSystem _vfs;
@@ -37,8 +33,7 @@ namespace Project.LinuxOS
             v.childForceExpandWidth = true;
             v.childForceExpandHeight = false;
 
-            // Панель действий корзины
-            var toolbar = UITheme.CreatePanel(root, "TrashToolbar", UITheme.LightToolbarBg);
+                  var toolbar = UITheme.CreatePanel(root, "TrashToolbar", UITheme.LightToolbarBg);
             UITheme.AddLayout(toolbar, prefHeight: 42);
             var h = toolbar.gameObject.AddComponent<HorizontalLayoutGroup>();
             h.spacing = 8;

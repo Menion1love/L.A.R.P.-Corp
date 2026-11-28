@@ -4,10 +4,6 @@ using UnityEngine.Rendering.Universal;
 
 namespace UltraLoFiPipeline
 {
-    /// <summary>
-    /// Scene & Camera controller for the Ultra Lo-Fi Realistic Render Pipeline.
-    /// Synchronizes the single master UltraPipelineProfile and exposes the live low-res RenderTexture.
-    /// </summary>
     [ExecuteAlways]
     [DisallowMultipleComponent]
     [AddComponentMenu("Rendering/Ultra Lo-Fi Pipeline Manager")]
@@ -57,7 +53,9 @@ namespace UltraLoFiPipeline
             int screenW = Mathf.Max(64, Screen.width);
             int screenH = Mathf.Max(64, Screen.height);
             fullScreenResolution = new Vector2Int(screenW, screenH);
-            activeLowResResolution = profile.ComputeLowResolution(screenW, screenH);
+            float pcBlend = Application.isPlaying ? UltraRenderPipelineFeature.ComputerFocusBlend : 0f;
+            bool effectiveLowRes = profile.enableLowResRendering && pcBlend < 0.99f;
+            activeLowResResolution = UltraRenderPipelineFeature.ComputeBlendedLowResolution(profile, screenW, screenH, pcBlend);
             activeLowResRenderTexture = UltraRenderPipelineFeature.CurrentLowResRenderTexture;
 
             var urpAsset = GraphicsSettings.currentRenderPipeline as UniversalRenderPipelineAsset;
@@ -67,11 +65,11 @@ namespace UltraLoFiPipeline
             if (urpAsset != null)
             {
                 urpAsset.supportsHDR = true;
-                urpAsset.upscalingFilter = (!profile.enableLowResRendering || profile.upscaleFilter == UpscaleFilterMode.Bilinear)
+                urpAsset.upscalingFilter = (!effectiveLowRes || profile.upscaleFilter == UpscaleFilterMode.Bilinear)
                     ? UpscalingFilterSelection.Linear
                     : UpscalingFilterSelection.Point;
 
-                if (profile.forceDisableAntiAliasing && profile.enableLowResRendering)
+                if (profile.forceDisableAntiAliasing && effectiveLowRes)
                     urpAsset.msaaSampleCount = 1;
 
                 if (Mathf.Abs(urpAsset.renderScale - 1.0f) > 0.005f)

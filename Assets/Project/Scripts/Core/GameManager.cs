@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 namespace Project.LarpCore
 {
@@ -16,10 +17,9 @@ namespace Project.LarpCore
         public int Money { get; private set; } = 150;
         public int Fatigue { get; private set; } = 0;       // 0..100
         public int Trace { get; private set; } = 0;         // 0..100
-        public int Authority { get; private set; } = 10;    // Авторитет
-        public int Followers { get; private set; } = 0;     // Фолловеры
-        public int Dossier { get; private set; } = 0;       // Досье
-        public int DataCenterLevel { get; private set; } = 1; // 1..3
+        public int Authority { get; private set; } = 10;
+        public int Followers { get; private set; } = 0;
+        public int Dossier { get; private set; } = 0;         public int DataCenterLevel { get; private set; } = 1; // 1..3
         public bool HasPrinter3D { get; private set; } = false;
 
         public int HacksCompletedToday { get; private set; }
@@ -39,6 +39,10 @@ namespace Project.LarpCore
         public List<FreelanceJobData> FreelanceJobs { get; private set; } = new List<FreelanceJobData>();
         public List<ShopItemData> ShopItems { get; private set; } = new List<ShopItemData>();
         public List<ActiveParseJob> ParseJobs { get; private set; } = new List<ActiveParseJob>();
+
+        public GameBalanceConfig Balance { get; private set; } = new GameBalanceConfig();
+        public ContentValidationReport LastValidationReport { get; private set; }
+        private IGameContentProvider _contentProvider;
 
         private readonly List<MoralBranch> _decisionsToday = new List<MoralBranch>();
 
@@ -67,10 +71,22 @@ namespace Project.LarpCore
             InitializeNewGame();
         }
 
+        public void SetContentProvider(IGameContentProvider provider)
+        {
+            _contentProvider = provider;
+        }
+
         public void InitializeNewGame()
         {
+            if (_contentProvider == null)
+                _contentProvider = new JsonGameContentProvider();
+
+            var loaded = _contentProvider.LoadContent();
+            Balance = loaded.Balance ?? new GameBalanceConfig();
+            LastValidationReport = loaded.Report;
+
             Day = 1;
-            Money = 150;
+            Money = Balance.StartingMoney;
             Fatigue = 0;
             Trace = 0;
             Authority = 10;
@@ -86,19 +102,48 @@ namespace Project.LarpCore
             IsModalOpen = false;
             _decisionsToday.Clear();
 
-            Servers = Day1Content.CreateServers();
-            Fragments = Day1Content.CreateKeyFragments();
-            Pages = Day1Content.CreateServicePages();
-            Mail = Day1Content.CreateDay1Mail();
-            FreelanceJobs = Day1Content.CreateFreelanceJobs();
-            ShopItems = Day1Content.CreateShopItems();
+            Servers = loaded.Servers;
+            Fragments = loaded.Fragments;
+            Pages = loaded.Pages;
+            Mail = loaded.Mail;
+            FreelanceJobs = loaded.FreelanceJobs;
+            ShopItems = loaded.ShopItems;
             ParseJobs = new List<ActiveParseJob>();
 
             NotifyChanged();
         }
 
+              public void ReloadContentFromConfig()
+        {
+            if (_contentProvider == null)
+                _contentProvider = new JsonGameContentProvider();
+
+            var loaded = _contentProvider.LoadContent();
+            Balance = loaded.Balance ?? new GameBalanceConfig();
+            LastValidationReport = loaded.Report;
+
+            Servers = loaded.Servers;
+            Fragments = loaded.Fragments;
+            Pages = loaded.Pages;
+            Mail = loaded.Mail;
+            FreelanceJobs = loaded.FreelanceJobs;
+            ShopItems = loaded.ShopItems;
+            ParseJobs.Clear();
+
+            string status = loaded.Report.UsedFallback
+                ? $"Конфиг с ошибками -> Fallback ({Servers.Count} серверов)"
+                : $"JSON загружен: {loaded.Report.ConfigName} ({Servers.Count} серверов, {loaded.Report.Warnings.Count} предупр.)";
+            PostToast(status);
+            NotifyChanged();
+        }
+
         private void Update()
         {
+            if (Keyboard.current != null && Keyboard.current.f9Key.wasPressedThisFrame)
+            {
+                ReloadContentFromConfig();
+            }
+
             if (IsGameOver || ParseJobs.Count == 0)
                 return;
 
@@ -226,9 +271,20 @@ namespace Project.LarpCore
                 frag.IsDecoded = true;
 
             AudioFeedbackManager.Instance?.PlayClueFound();
-            PostToast(frag.NeedsDecoding
-                ? $"Найден фрагмент #{frag.SlotIndex} ({frag.RawValue})! Расшифруйте его в «Декодере»."
-                : $"Найден готовый фрагмент #{frag.SlotIndex}: {frag.DecodedValue}!");
+            Day1StoryController.Instance?.NotifyFragmentDiscoveredOrDecoded();
+
+            if (IsServerKeyComplete(frag.TargetServerId))
+            {
+                PostToast($"Ключ собран полностью ({GetAssembledKey(frag.TargetServerId)})!");
+                Day1StoryController.Instance?.NotifyFirstKeyDecoded();
+            }
+            else
+            {
+                PostToast(frag.NeedsDecoding
+                    ? $"Найден фрагмент #{frag.SlotIndex} ({frag.RawValue})! Расшифруйте его в «Декодере»."
+                    : $"Найден готовый фрагмент #{frag.SlotIndex}: {frag.DecodedValue}!");
+            }
+
             NotifyChanged();
             return true;
         }
@@ -246,6 +302,8 @@ namespace Project.LarpCore
             if (frag.IsDecoded)
             {
                 outputText = frag.DecodedValue;
+                if (IsServerKeyComplete(frag.TargetServerId))
+                    Day1StoryController.Instance?.NotifyFirstKeyDecoded();
                 return true;
             }
 
@@ -254,14 +312,12 @@ namespace Project.LarpCore
             {
                 frag.IsDecoded = true;
                 AudioFeedbackManager.Instance?.PlayDecodeSuccess();
+                Day1StoryController.Instance?.NotifyFragmentDiscoveredOrDecoded();
 
                 if (IsServerKeyComplete(frag.TargetServerId))
                 {
-                    PostToast($"Ключ собран полностью ({GetAssembledKey(frag.TargetServerId)})! Переходите в Bruteforce.");
-                    if (frag.TargetServerId == "srv_eye_01")
-                    {
-                        Day1StoryController.Instance?.NotifyFirstKeyDecoded();
-                    }
+                    PostToast($"Ключ собран полностью ({GetAssembledKey(frag.TargetServerId)})!");
+                    Day1StoryController.Instance?.NotifyFirstKeyDecoded();
                 }
                 else
                 {
@@ -326,9 +382,9 @@ namespace Project.LarpCore
                 PostToast($"ТРЕВОГА! Trace +{delta}% ({reason}) -> {Trace}%");
             }
 
-            if (Trace >= 100)
+            if (Trace >= Balance.TraceGameOverThreshold)
             {
-                TriggerGameOver("Уровень цифрового следа (Trace) достиг 100%!\nСлужба безопасности L.A.R.P. Corp. вычислила ваш IP и провела обыск.");
+                TriggerGameOver($"Уровень цифрового следа (Trace) достиг {Balance.TraceGameOverThreshold}%!\nСлужба безопасности L.A.R.P. Corp. вычислила ваш IP и провела обыск.");
                 return;
             }
 
@@ -497,8 +553,7 @@ namespace Project.LarpCore
             {
                 case UpgradeType.DataCenterUpgrade:
                     DataCenterLevel = Mathf.Min(3, DataCenterLevel + 1);
-                    // Ускоряем и уже идущие задачи парсинга!
-                    foreach (var p in ParseJobs)
+                                  foreach (var p in ParseJobs)
                     {
                         if (!p.Completed)
                             p.Duration = Mathf.Max(p.Elapsed + 1.5f, p.Duration * 0.55f);
@@ -531,9 +586,7 @@ namespace Project.LarpCore
         {
             if (IsGameOver) return null;
 
-            // Допарсиваем незавершённые архивы за ночь? Нет, честно оставляем прогресс или завершаем за ночь!
-            // За ночь домашний дата-центр допарсит то, что уже было запущено.
-            foreach (var p in ParseJobs)
+                        foreach (var p in ParseJobs)
             {
                 if (!p.Completed)
                 {
@@ -548,10 +601,10 @@ namespace Project.LarpCore
                 }
             }
 
-            int baseSalary = 100;
-            int rentBills = 60;
-            bool overslept = Fatigue >= 80;
-            int oversleepPenalty = overslept ? 70 : 0;
+            int baseSalary = Balance.BaseClerkSalary;
+            int rentBills = Balance.RentAndBills;
+            bool overslept = Fatigue >= Balance.OversleepFatigueThreshold;
+            int oversleepPenalty = overslept ? Balance.OversleepPenalty : 0;
 
             int endOfDayDelta = baseSalary - rentBills - oversleepPenalty;
             Money += endOfDayDelta;
@@ -600,7 +653,7 @@ namespace Project.LarpCore
             IsModalOpen = true;
             AudioFeedbackManager.Instance?.PlayNotification();
 
-            if (Money <= -150)
+            if (Money <= Balance.BankruptcyThreshold)
             {
                 TriggerGameOver("Долговая яма! Из-за штрафов за недосып и нехватки средств вы потеряли убежище.");
                 return report;

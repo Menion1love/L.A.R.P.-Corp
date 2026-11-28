@@ -4,9 +4,6 @@ using UnityEngine.UI;
 
 namespace Project.LinuxOS
 {
-    /// <summary>
-    /// Чистое окно просмотра текста / исходного кода (как Source Viewer на втором референсе).
-    /// </summary>
     public class TextViewerWindowApp : MonoBehaviour
     {
         private TextMeshProUGUI _contentText;

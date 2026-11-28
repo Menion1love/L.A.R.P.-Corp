@@ -8,13 +8,6 @@ using Project.LinuxOS;
 
 namespace Project.UI
 {
-    /// <summary>
-    /// Экранный HUD квартиры (Screen Space Overlay):
-    /// - Статус-карта игрока в комнате (День, Время из PlayerState, статус ПК, $, Усталость, Trace, 3 шкалы)
-    /// - Контекстные подсказки взаимодействия (Дверь, Шкаф, Энергетик, Плейсмент роутера, Компьютер, Диван)
-    /// - Сюжетные и диалоговые слайды (Офис 1-го дня, Озарение, диалоги с Мией и Маркусом)
-    /// - Модальные окна «Итоги дня» и «Game Over»
-    /// </summary>
     public class ApartmentHudController : MonoBehaviour
     {
         public static ApartmentHudController Instance { get; private set; }
@@ -31,8 +24,7 @@ namespace Project.UI
         private TextMeshProUGUI _roomToastText;
         private float _roomToastClearAt;
 
-        // Сюжетно-диалоговая модалка (Офис 1-го дня + диалоги с Мией и Маркусом)
-        private GameObject _storyModal;
+          private GameObject _storyModal;
         private TextMeshProUGUI _storySpeakerText;
         private TextMeshProUGUI _storyTimeText;
         private TextMeshProUGUI _storyTitleText;
@@ -42,15 +34,13 @@ namespace Project.UI
         private int _activeSlideIndex;
         private Action _onStorySequenceFinished;
 
-        // Модалка «Итоги дня»
-        private GameObject _daySummaryModal;
+          private GameObject _daySummaryModal;
         private TextMeshProUGUI _summaryTitle;
         private TextMeshProUGUI _summaryFinanceText;
         private TextMeshProUGUI _summaryNewsText;
         private TextMeshProUGUI _summaryScalesText;
 
-        // Модалка «Game Over»
-        private GameObject _gameOverModal;
+          private GameObject _gameOverModal;
         private TextMeshProUGUI _gameOverReasonText;
 
         public static ApartmentHudController EnsureInstance()
@@ -164,13 +154,11 @@ namespace Project.UI
 
             var rootRt = GetComponent<RectTransform>();
 
-            // === 1. ROOM HUD GROUP ===
             var hudRt = UITheme.CreatePanel(rootRt, "RoomHudGroup", new Color(0, 0, 0, 0));
             UITheme.StretchFill(hudRt);
             hudRt.GetComponent<Image>().raycastTarget = false;
             _roomHudGroup = hudRt.gameObject;
 
-            // Верхняя левая панель ресурсов
             var statsCard = UITheme.CreatePanel(hudRt, "StatsCard", new Color(0.08f, 0.09f, 0.11f, 0.92f));
             statsCard.anchorMin = new Vector2(0f, 1f);
             statsCard.anchorMax = new Vector2(0f, 1f);
@@ -197,8 +185,7 @@ namespace Project.UI
             _parseLiveText = UITheme.CreateText(statsCard, "ParseLive", "", 14, UITheme.AccentAmber, TextAlignmentOptions.MidlineLeft, FontStyles.Bold, monospace: true);
             UITheme.AddLayout(_parseLiveText, prefHeight: 22);
 
-            // Верхний центр: текущая цель
-            var objCard = UITheme.CreatePanel(hudRt, "ObjectiveCard", new Color(0.08f, 0.09f, 0.11f, 0.90f));
+                  var objCard = UITheme.CreatePanel(hudRt, "ObjectiveCard", new Color(0.08f, 0.09f, 0.11f, 0.90f));
             objCard.anchorMin = new Vector2(0.5f, 1f);
             objCard.anchorMax = new Vector2(0.5f, 1f);
             objCard.pivot = new Vector2(0.5f, 1f);
@@ -211,8 +198,7 @@ namespace Project.UI
             _objectiveText = UITheme.CreateText(objCard, "ObjTxt", "", 16, UITheme.TextPrimary, TextAlignmentOptions.Center, FontStyles.Bold);
             UITheme.StretchFill(_objectiveText.rectTransform, 14, 8, 14, 8);
 
-            // Правый верх: быстрые кнопки
-            var quickCol = UITheme.CreatePanel(hudRt, "QuickActions", new Color(0, 0, 0, 0));
+                  var quickCol = UITheme.CreatePanel(hudRt, "QuickActions", new Color(0, 0, 0, 0));
             quickCol.anchorMin = new Vector2(1f, 1f);
             quickCol.anchorMax = new Vector2(1f, 1f);
             quickCol.pivot = new Vector2(1f, 1f);
@@ -239,8 +225,7 @@ namespace Project.UI
                 GameManager.Instance?.SleepAndEndDay();
             });
 
-            // Низ-центр: контекстная подсказка взаимодействия + управление
-            var promptPanel = UITheme.CreatePanel(hudRt, "PromptPanel", new Color(0.08f, 0.09f, 0.11f, 0.94f));
+                  var promptPanel = UITheme.CreatePanel(hudRt, "PromptPanel", new Color(0.08f, 0.09f, 0.11f, 0.94f));
             promptPanel.anchorMin = new Vector2(0.5f, 0f);
             promptPanel.anchorMax = new Vector2(0.5f, 0f);
             promptPanel.pivot = new Vector2(0.5f, 0f);
@@ -273,13 +258,8 @@ namespace Project.UI
             _roomToastText.rectTransform.anchoredPosition = new Vector2(0, 134);
             _roomToastText.rectTransform.sizeDelta = new Vector2(1020, 34);
 
-            // === 2. STORY & DIALOGUE MODAL ===
             BuildStoryModal(rootRt);
-
-            // === 3. END OF DAY SUMMARY MODAL ===
             BuildDaySummaryModal(rootRt);
-
-            // === 4. GAME OVER MODAL ===
             BuildGameOverModal(rootRt);
         }
 
@@ -534,8 +514,7 @@ namespace Project.UI
                 return;
             }
 
-            // Проверяем сюжетные объекты в квартире (Дверь, Шкаф, Энергетик)
-            foreach (var prop in RoomPropInteractable.All)
+                  foreach (var prop in RoomPropInteractable.All)
             {
                 if (prop != null && prop.IsInteractionEnabled && (prop.IsHovered || prop.IsPlayerNear))
                 {

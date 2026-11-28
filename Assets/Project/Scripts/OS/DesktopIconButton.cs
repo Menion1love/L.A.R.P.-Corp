@@ -7,10 +7,6 @@ using Project.LarpCore;
 
 namespace Project.LinuxOS
 {
-    /// <summary>
-    /// Ярлык приложения на рабочем столе Linux:
-    /// одиночный клик — выделение, двойной клик — открытие окна приложения.
-    /// </summary>
     public class DesktopIconButton : MonoBehaviour, IPointerClickHandler
     {
         private Image _highlightBg;

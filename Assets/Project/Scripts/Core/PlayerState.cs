@@ -4,13 +4,6 @@ using Project.LinuxOS;
 
 namespace Project.LarpCore
 {
-    /// <summary>
-    /// Централизованное состояние игрока (PlayerState):
-    /// - состояние ПК (включён ли компьютер, залогинен ли пользователь, сидит ли игрок за столом)
-    /// - текущее игровое время (день, часы, минуты, формат 12ч/24ч)
-    /// - текущее Wi-Fi подключение
-    /// - базовые параметры сессии (звук, связь с GameManager)
-    /// </summary>
     public class PlayerState : MonoBehaviour
     {
         public static PlayerState Instance { get; private set; }
@@ -18,7 +11,7 @@ namespace Project.LarpCore
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetStatics() => Instance = null;
 
-        [Header("Игровое время")]
+        [Header("Game Clock")]
         [SerializeField] private int _startHour = 8;
         [SerializeField] private int _startMinute = 0;
         [SerializeField] private float _realSecondsPerGameMinute = 3.0f;
@@ -141,8 +134,7 @@ namespace Project.LarpCore
 
             if (dayOverflow > 0)
             {
-                // Ночь перешла через полночь (00:xx), сам номер игрового дня меняет сон
-            }
+                      }
 
             OnTimeChanged?.Invoke();
         }

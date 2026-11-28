@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.AI;
 using UnityEngine.EventSystems;
@@ -13,7 +14,8 @@ public class Move : MonoBehaviour
 
     private NavMeshAgent agent;
     private Camera mainCamera;
-    private Renderer[] cachedRenderers;
+    private readonly List<Renderer> _characterRenderers = new List<Renderer>();
+    private bool _renderersCached;
 
     private Action _pendingArrivalCallback;
     private Vector3 _pendingTargetPoint;
@@ -23,7 +25,32 @@ public class Move : MonoBehaviour
     {
         agent = GetComponent<NavMeshAgent>();
         mainCamera = Camera.main;
-        cachedRenderers = GetComponentsInChildren<Renderer>(true);
+        CacheCharacterRenderers();
+    }
+
+    private void CacheCharacterRenderers()
+    {
+        if (_renderersCached) return;
+        _renderersCached = true;
+        _characterRenderers.Clear();
+
+        Renderer[] all = GetComponentsInChildren<Renderer>(true);
+        for (int i = 0; i < all.Length; i++)
+        {
+            Renderer r = all[i];
+            if (r == null) continue;
+
+            if (string.Equals(r.gameObject.name, "Capsule", StringComparison.OrdinalIgnoreCase))
+            {
+                r.enabled = false;
+                continue;
+            }
+
+            if (r.enabled && r.gameObject.activeInHierarchy)
+            {
+                _characterRenderers.Add(r);
+            }
+        }
     }
 
     private void Update()
@@ -54,7 +81,6 @@ public class Move : MonoBehaviour
             }
         }
 
-        // Проверяем, подключена ли мышь и зажата ли правая кнопка (rightButton)
         if (Mouse.current != null && Mouse.current.rightButton.isPressed)
         {
             if (EventSystem.current != null && EventSystem.current.IsPointerOverGameObject())
@@ -97,11 +123,14 @@ public class Move : MonoBehaviour
 
     public void SetVisualsVisible(bool visible)
     {
-        if (cachedRenderers == null) return;
-        for (int i = 0; i < cachedRenderers.Length; i++)
+        CacheCharacterRenderers();
+
+        for (int i = 0; i < _characterRenderers.Count; i++)
         {
-            if (cachedRenderers[i] != null)
-                cachedRenderers[i].enabled = visible;
+            Renderer r = _characterRenderers[i];
+            if (r == null) continue;
+            r.enabled = true;
+            r.forceRenderingOff = !visible;
         }
     }
 

@@ -6,20 +6,12 @@ namespace Project.LarpCore
 {
     public enum Day1Stage
     {
-        MorningPrepare,            // 08:00 — проснулся, подготовиться к 1-му рабочему дню
-        GoToWork,                  // 08:25 — пойти к двери на работу
-        OfficeFirstDay,            // 09:00–17:45 — первый день в офисе (инфа о компании, графике и правилах)
-        EveningConsoleWaitDoorbell,// 18:00 — дома у телека/приставки, через 2.5с звонок в дверь
-        AnswerDoorForRouter,       // 18:05 — открыть дверь, забрать первый роутер
-        PlaceRouter,               // 18:10 — механика 3D-плейсмента роутера в комнате
-        GoToPCAndCheckMail,        // 19:00 — сесть за ПК, подключить Wi-Fi, прочесть ошибочное письмо об архиве
-        TutorialSiteAndDecoder,    // 19:45 — первый сайт (анализ HTML, поиск, декодирование ключа)
-        TutorialFatigueEnergyDrink,// 21:00 — ОБЯЗАТЕЛЬНО: усталость! Встать от ПК и выпить энергетик в комнате
-        TutorialTraceProxy,        // 22:15 — ОБЯЗАТЕЛЬНО: Trace! Сменить прокси/VPN в ОС
-        TutorialBruteforceAndParse,// 22:45 — доделать первый взлом и дождаться парсинга первых секретных данных
-        RevelationAndNpcDialogue,  // 23:30 — озарение + диалоги с Мией и Маркусом (3 пути прохождения)
-        FreeRoam                   // 00:00 — время ставится напрямую на 0:00, свободное плавание!
-    }
+        MorningPrepare,              GoToWork,                    OfficeFirstDay,              EveningConsoleWaitDoorbell,
+        AnswerDoorForRouter,         PlaceRouter,                 GoToPCAndCheckMail,          TutorialSiteAndDecoder,
+        TutorialFatigueEnergyDrink,
+        TutorialTraceProxy,          TutorialBruteforceAndParse,
+        RevelationAndNpcDialogue,
+        FreeRoam                 }
 
     public class StorySlideData
     {
@@ -30,12 +22,6 @@ namespace Project.LarpCore
         public string ButtonLabel;
     }
 
-    /// <summary>
-    /// Управляет полным сценарием 1-го дня и обучением по документу:
-    /// 08:00 утро -> офис -> 18:00 приставка и звонок в дверь -> плейсмент роутера ->
-    /// ПК и ошибочное письмо -> первый сайт/декодер -> принудительный перерыв на энергетик (Усталость) ->
-    /// смена прокси (Trace) -> первые секретные данные + диалоги с Мией и Маркусом -> 00:00 свободное плавание.
-    /// </summary>
     public class Day1StoryController : MonoBehaviour
     {
         public static Day1StoryController Instance { get; private set; }
@@ -112,8 +98,7 @@ namespace Project.LarpCore
             ps.SetProxyNode("Direct (Home IP)");
             ps.SetTimeDirect(1, 8, 0, ticking: false);
 
-            // Возвращаем персонажа на точку спавна в комнате
-            var playerMove = FindAnyObjectByType<Move>();
+                  var playerMove = FindAnyObjectByType<Move>();
             if (playerMove != null)
             {
                 playerMove.StopMovement();
@@ -137,16 +122,14 @@ namespace Project.LarpCore
             GameObject flatGo = GameObject.Find("Flat");
             if (flatGo == null) return;
 
-            // 1. Шкаф в Комнате 2 (подготовка к первому рабочему дню)
-            Transform wardrobe = flatGo.transform.Find("Комната2_10x6/Шкаф");
+                  Transform wardrobe = flatGo.transform.Find("Комната2_10x6/Шкаф");
             if (wardrobe != null)
             {
                 _wardrobeProp = wardrobe.gameObject.GetComponent<RoomPropInteractable>() ?? wardrobe.gameObject.AddComponent<RoomPropInteractable>();
                 _wardrobeProp.Configure("wardrobe", "Подготовиться к работе (взять пропуск и худи)", 3.2f, OnWardrobeUsed, new Vector3(18.0f, 0f, 12.35f));
             }
 
-            // 2. Входная дверь (x: 20.0, z: 4.75 — рядом с Подпись_ВХОД)
-            var doorGo = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                  var doorGo = GameObject.CreatePrimitive(PrimitiveType.Cube);
             doorGo.name = "FrontDoorInteractable";
             doorGo.transform.position = new Vector3(19.85f, 1.1f, 4.75f);
             doorGo.transform.localScale = new Vector3(0.22f, 2.2f, 1.5f);
@@ -160,14 +143,12 @@ namespace Project.LarpCore
             _doorProp = doorGo.AddComponent<RoomPropInteractable>();
             _doorProp.Configure("front_door", "Выйти на работу в L.A.R.P. Corp.", 3.2f, OnFrontDoorUsed, new Vector3(18.5f, 0f, 4.75f));
 
-            // 3. Физическая банка энергетика на обеденном столе в Комнате 3 (x: 13.65, y: 0.76, z: 4.0)
-            _energyDrinkVisual = CreateEnergyDrinkVisual();
+                  _energyDrinkVisual = CreateEnergyDrinkVisual();
             _energyDrinkVisual.transform.position = new Vector3(13.65f, 0.76f, 4.0f);
             _energyDrinkProp = _energyDrinkVisual.AddComponent<RoomPropInteractable>();
             _energyDrinkProp.Configure("energy_drink", "Выпить энергетик (-50% Усталости)", 3.0f, OnEnergyDrinkUsed, new Vector3(14.8f, 0f, 4.0f));
 
-            // 4. Телевизор + приставка у дивана в Комнате 3 (для сцены в 18:00)
-            _tvConsoleVisual = CreateTvConsoleVisual();
+                  _tvConsoleVisual = CreateTvConsoleVisual();
             _tvConsoleVisual.transform.position = new Vector3(15.7f, 0.465f, 1.25f);
         }
 
@@ -212,8 +193,7 @@ namespace Project.LarpCore
             GameManager.Instance?.NotifyChanged();
         }
 
-        // === СОБЫТИЯ СЮЖЕТА ДНЯ 1 ===
-
+  
         private void OnWardrobeUsed()
         {
             if (Stage != Day1Stage.MorningPrepare) return;
@@ -231,8 +211,7 @@ namespace Project.LarpCore
             }
             else if (Stage == Day1Stage.AnswerDoorForRouter)
             {
-                // Получаем первый роутер и запускаем механику 3D-плейсмента!
-                PlayerState.Instance?.SetTimeDirect(1, 18, 10, false);
+                          PlayerState.Instance?.SetTimeDirect(1, 18, 10, false);
                 SetStage(Day1Stage.PlaceRouter);
                 RouterPlacementController.EnsureInstance().BeginPlacement(OnRouterPlaced);
             }
@@ -285,8 +264,7 @@ namespace Project.LarpCore
         {
             PlayerState.Instance?.SetTimeDirect(1, 18, 0, false);
 
-            // Ставим героя у дивана перед телеком/приставкой в привычном изометрическом виде камеры
-            var playerMove = FindAnyObjectByType<Move>();
+                  var playerMove = FindAnyObjectByType<Move>();
             if (playerMove != null)
             {
                 playerMove.StopMovement();
@@ -310,20 +288,47 @@ namespace Project.LarpCore
             if (Stage != Day1Stage.GoToPCAndCheckMail) return;
             PlayerState.Instance?.SetTimeDirect(1, 19, 45, false);
             SetStage(Day1Stage.TutorialSiteAndDecoder);
-            GameManager.Instance?.PostToast("Обучение: откройте сайт в Browser, изучите скрытый блок и </> Исходный код, затем декодируйте ключ в Decoder.");
+
+            if (GameManager.Instance != null && HasAnyCompleteServerKey())
+            {
+                NotifyFirstKeyDecoded();
+                return;
+            }
+
+            GameManager.Instance?.PostToast("Обучение: откройте сайт в Browser, изучите скрытый блок и </> SOURCE, затем декодируйте ключ в Decoder.");
+        }
+
+        public void NotifyFragmentDiscoveredOrDecoded()
+        {
+            if (Stage == Day1Stage.GoToPCAndCheckMail)
+            {
+                PlayerState.Instance?.SetTimeDirect(1, 19, 45, false);
+                SetStage(Day1Stage.TutorialSiteAndDecoder);
+            }
+        }
+
+        private static bool HasAnyCompleteServerKey()
+        {
+            var gm = GameManager.Instance;
+            if (gm == null) return false;
+            for (int i = 0; i < gm.Servers.Count; i++)
+            {
+                if (gm.IsServerKeyComplete(gm.Servers[i].Id))
+                    return true;
+            }
+            return false;
         }
 
         public void NotifyFirstKeyDecoded()
         {
-            if (Stage != Day1Stage.TutorialSiteAndDecoder) return;
+            if (Stage != Day1Stage.TutorialSiteAndDecoder && Stage != Day1Stage.GoToPCAndCheckMail)
+                return;
 
-            // ОБЯЗАТЕЛЬНЫЙ ЭТАП ИЗ 2-ГО ФОТО:
-            // Посреди обучения резко поднимаем усталость и заставляем встать от ПК и выпить энергетик!
             PlayerState.Instance?.SetTimeDirect(1, 21, 0, false);
             GameManager.Instance?.SetFatigueDirect(85);
             SetStage(Day1Stage.TutorialFatigueEnergyDrink);
             AudioFeedbackManager.Instance?.PlayErrorBuzzer();
-            GameManager.Instance?.PostToast("УСТАЛОСТЬ 85%! Вы слишком вымотаны для взлома. Встаньте из-за ПК (ESC) и выпейте энергетик на столе в гостиной!");
+            GameManager.Instance?.PostToast("УСТАЛОСТЬ 85%! Встаньте из-за ПК (ESC) и выпейте энергетик на обеденном столе в гостиной!");
         }
 
         private void OnEnergyDrinkUsed()
@@ -338,16 +343,13 @@ namespace Project.LarpCore
                 gm.ReduceFatigue(50);
                 PlayerState.Instance?.SetTimeDirect(1, 22, 15, false);
 
-                // ОБЯЗАТЕЛЬНЫЙ ЭТАП ИЗ 2-ГО ФОТО:
-                // Обучение механике Trace — заставляем вернуться к ПК и сменить прокси/VPN!
-                gm.SetTraceDirect(45);
+                                    gm.SetTraceDirect(45);
                 SetStage(Day1Stage.TutorialTraceProxy);
                 GameManager.Instance?.PostToast("Энергетик сработал (-50% усталости)! Вернитесь к ПК — СБ засекла прямой IP (Trace 45%), нужно срочно сменить Proxy!");
                 return;
             }
 
-            // В свободном режиме банкой на столе тоже можно взбодриться
-            if (gm.Fatigue > 0)
+                  if (gm.Fatigue > 0)
             {
                 gm.ReduceFatigue(35);
                 gm.PostToast($"Выпит энергетик! Усталость снижена до {gm.Fatigue}%.");
@@ -369,7 +371,11 @@ namespace Project.LarpCore
 
         public void NotifyFirstArchiveParsed()
         {
-            if (Stage != Day1Stage.TutorialBruteforceAndParse) return;
+            if (Stage != Day1Stage.TutorialBruteforceAndParse &&
+                Stage != Day1Stage.TutorialSiteAndDecoder &&
+                Stage != Day1Stage.TutorialTraceProxy &&
+                Stage != Day1Stage.GoToPCAndCheckMail)
+                return;
 
             PlayerState.Instance?.SetTimeDirect(1, 23, 30, false);
             SetStage(Day1Stage.RevelationAndNpcDialogue);
@@ -416,8 +422,7 @@ namespace Project.LarpCore
 
         private void EnterFreeRoamAtMidnight()
         {
-            // Время ставим напрямую на 0:00, т.к. обучение проходит за константу (как указано на 2-м фото!)
-            PlayerState.Instance?.SetTimeDirect(1, 0, 0, ticking: true);
+                  PlayerState.Instance?.SetTimeDirect(1, 0, 0, ticking: true);
             SetStage(Day1Stage.FreeRoam);
             GameManager.Instance?.PostToast("00:00 — Обучение завершено! Теперь вы в свободном плавании: выберите путь в Дата-Центре или исследуйте ночь.");
         }
@@ -484,8 +489,7 @@ namespace Project.LarpCore
                 return m;
             }
 
-            // Банка энергетика (хорошо заметная, с яркой оранжево-лаймовой полосой)
-            var body = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+                  var body = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
             body.name = "CanBody";
             body.transform.SetParent(root.transform, false);
             body.transform.localPosition = new Vector3(0f, 0.14f, 0f);
@@ -500,8 +504,7 @@ namespace Project.LarpCore
             stripe.GetComponent<Renderer>().sharedMaterial = MakeMat(new Color(0.88f, 0.45f, 0.14f, 1f));
             Destroy(stripe.GetComponent<Collider>());
 
-            // Удобный невидимый триггер-коллайдер побольше, чтобы легко кликать по банке в изометрии
-            var clickBox = root.AddComponent<BoxCollider>();
+                  var clickBox = root.AddComponent<BoxCollider>();
             clickBox.center = new Vector3(0f, 0.15f, 0f);
             clickBox.size = new Vector3(0.55f, 0.45f, 0.55f);
 
@@ -532,12 +535,10 @@ namespace Project.LarpCore
                 Destroy(g.GetComponent<Collider>());
             }
 
-            // Игровая приставка и геймпад на журнальном столике
-            Box("ConsoleBody", new Vector3(-0.22f, 0.04f, 0f), new Vector3(0.36f, 0.08f, 0.28f), new Color(0.12f, 0.13f, 0.15f, 1f));
+                  Box("ConsoleBody", new Vector3(-0.22f, 0.04f, 0f), new Vector3(0.36f, 0.08f, 0.28f), new Color(0.12f, 0.13f, 0.15f, 1f));
             Box("ConsoleLed", new Vector3(-0.22f, 0.045f, 0.142f), new Vector3(0.24f, 0.015f, 0.01f), new Color(0.20f, 0.65f, 0.95f, 1f));
             Box("Gamepad", new Vector3(0.18f, 0.03f, 0.06f), new Vector3(0.18f, 0.05f, 0.11f), new Color(0.22f, 0.24f, 0.27f, 1f));
-            // Небольшой ТВ-экран на краю столика
-            Box("TvStand", new Vector3(0f, 0.04f, -0.30f), new Vector3(0.32f, 0.04f, 0.16f), new Color(0.15f, 0.16f, 0.18f, 1f));
+                  Box("TvStand", new Vector3(0f, 0.04f, -0.30f), new Vector3(0.32f, 0.04f, 0.16f), new Color(0.15f, 0.16f, 0.18f, 1f));
             Box("TvScreen", new Vector3(0f, 0.34f, -0.32f), new Vector3(0.95f, 0.54f, 0.05f), new Color(0.08f, 0.10f, 0.14f, 1f));
             Box("TvGlow", new Vector3(0f, 0.34f, -0.292f), new Vector3(0.88f, 0.47f, 0.01f), new Color(0.18f, 0.34f, 0.48f, 1f));
 

@@ -7,13 +7,6 @@ using Project.LarpCore;
 
 namespace Project.LinuxOS
 {
-    /// <summary>
-    /// Linux-подобный рабочий стол L.A.R.P. OS:
-    /// - верхний таскбар с часами, вкладками окон, системным треем и Wi-Fi
-    /// - рабочий стол с ярлыками (My Computer, Notes, Trash, Mail, Browser, Decoder, Bruteforce, Data Center, DarkNet Market)
-    /// - оконный менеджер (перетаскивание, фокус, сворачивание, разворачивание, изменение размера, закрытие)
-    /// - виртуальная файловая система и процедурный генератор Wi-Fi сетей при каждом запуске
-    /// </summary>
     public class LarpDesktopOS : MonoBehaviour
     {
         public enum AppTab
@@ -41,8 +34,7 @@ namespace Project.LinuxOS
         private DesktopIconButton _trashIcon;
         private DesktopIconButton _mailIcon;
 
-        // Активные контроллеры окон приложений
-        private NotesWindowApp _notesApp;
+          private NotesWindowApp _notesApp;
         private FileExplorerWindowApp _explorerApp;
         private TrashWindowApp _trashApp;
         private MailAppView _mailView;
@@ -53,13 +45,11 @@ namespace Project.LinuxOS
         private SideJobsShopAppView _sideJobsView;
         private ProxyAppView _proxyView;
 
-        // Всплывающее системное уведомление (libnotify-стиль в правом нижнем углу)
-        private GameObject _notifyPopup;
+          private GameObject _notifyPopup;
         private TextMeshProUGUI _notifyText;
         private float _notifyHideAt;
 
-        // Аккуратная полоска подсказки обучения (только во время обучения 1-го дня, в FreeRoam скрыта)
-        private GameObject _tutorialHintBar;
+          private GameObject _tutorialHintBar;
         private TextMeshProUGUI _tutorialHintText;
 
         public WifiSystem Wifi => _wifiSystem;
@@ -93,6 +83,7 @@ namespace Project.LinuxOS
         public void OnDesktopShown()
         {
             BuildUIIfNeeded();
+            SyncParsedFilesToVfs();
             RefreshAll();
         }
 
@@ -155,8 +146,7 @@ namespace Project.LinuxOS
             if (rootRt == null) rootRt = gameObject.AddComponent<RectTransform>();
             UITheme.StretchFill(rootRt);
 
-            // 1. Матовый фон рабочего стола (цвет сланца как на референсе)
-            var wallpaper = UITheme.CreatePanel(rootRt, "DesktopWallpaper", UITheme.WallpaperSlate);
+                  var wallpaper = UITheme.CreatePanel(rootRt, "DesktopWallpaper", UITheme.WallpaperSlate);
             UITheme.StretchFill(wallpaper);
 
             var wpClickBtn = wallpaper.gameObject.AddComponent<Button>();
@@ -167,33 +157,28 @@ namespace Project.LinuxOS
                 _taskbar?.CloseAllDropdowns();
             });
 
-            // 2. Рабочая область ниже таскбара (top = 38px)
-            var desktopArea = UITheme.CreatePanel(rootRt, "DesktopArea", new Color(0, 0, 0, 0));
+                  var desktopArea = UITheme.CreatePanel(rootRt, "DesktopArea", new Color(0, 0, 0, 0));
             UITheme.StretchFill(desktopArea, 0, 0, 0, 38);
             desktopArea.GetComponent<Image>().raycastTarget = false;
 
-            // Слой ярлыков рабочего стола
-            _desktopIconsLayer = UITheme.CreatePanel(desktopArea, "DesktopIconsLayer", new Color(0, 0, 0, 0));
+                  _desktopIconsLayer = UITheme.CreatePanel(desktopArea, "DesktopIconsLayer", new Color(0, 0, 0, 0));
             UITheme.StretchFill(_desktopIconsLayer);
             _desktopIconsLayer.GetComponent<Image>().raycastTarget = false;
 
-            // Слой плавающих окон
-            _windowsLayer = UITheme.CreatePanel(desktopArea, "WindowsLayer", new Color(0, 0, 0, 0));
+                  _windowsLayer = UITheme.CreatePanel(desktopArea, "WindowsLayer", new Color(0, 0, 0, 0));
             UITheme.StretchFill(_windowsLayer);
             _windowsLayer.GetComponent<Image>().raycastTarget = false;
 
             _windowManager = new OSWindowManager(_windowsLayer);
 
-            // 3. Верхний таскбар (38px)
-            var topBarRt = UITheme.CreatePanel(rootRt, "TopTaskbar", UITheme.TaskbarBg);
+                  var topBarRt = UITheme.CreatePanel(rootRt, "TopTaskbar", UITheme.TaskbarBg);
             topBarRt.anchorMin = new Vector2(0f, 1f);
             topBarRt.anchorMax = new Vector2(1f, 1f);
             topBarRt.pivot = new Vector2(0.5f, 1f);
             topBarRt.anchoredPosition = Vector2.zero;
             topBarRt.sizeDelta = new Vector2(0f, 38f);
 
-            // 4. Слой оверлеев (выпадающие меню Wi-Fi / Apps / Power + системные уведомления)
-            _overlayLayer = UITheme.CreatePanel(rootRt, "OverlayLayer", new Color(0, 0, 0, 0));
+                  _overlayLayer = UITheme.CreatePanel(rootRt, "OverlayLayer", new Color(0, 0, 0, 0));
             UITheme.StretchFill(_overlayLayer);
             _overlayLayer.GetComponent<Image>().raycastTarget = false;
 
@@ -203,27 +188,23 @@ namespace Project.LinuxOS
             BuildDesktopIcons();
             BuildNotificationPopup();
 
-            // Открываем окно Notes в левом нижнем углу по умолчанию — как на обоих референсах!
-            OpenNotesWindow();
+                  OpenNotesWindow();
         }
 
         private void BuildDesktopIcons()
         {
-            // Левая колонка: системные + основные приложения
-            AddDesktopIcon("My Computer", OSIconFactory.GetDesktopMyComputer(), new Vector2(18f, -18f), OpenMyComputerWindow);
+                  AddDesktopIcon("My Computer", OSIconFactory.GetDesktopMyComputer(), new Vector2(18f, -18f), OpenMyComputerWindow);
             AddDesktopIcon("Notes", OSIconFactory.GetDesktopNotes(), new Vector2(18f, -130f), OpenNotesWindow);
             _trashIcon = AddDesktopIcon("Trash", OSIconFactory.GetDesktopTrash(_vfs.TrashCount > 0), new Vector2(18f, -242f), OpenTrashWindow);
             _mailIcon = AddDesktopIcon("Mail", OSIconFactory.GetDesktopMail(), new Vector2(18f, -354f), () => SwitchTab(AppTab.Mail));
             AddDesktopIcon("Browser", OSIconFactory.GetDesktopBrowser(), new Vector2(18f, -466f), () => SwitchTab(AppTab.Browser));
 
-            // Вторая колонка: рабочие хакерские утилиты
-            AddDesktopIcon("Decoder", OSIconFactory.GetDesktopDecoder(), new Vector2(134f, -18f), () => SwitchTab(AppTab.Decoder));
+                  AddDesktopIcon("Decoder", OSIconFactory.GetDesktopDecoder(), new Vector2(134f, -18f), () => SwitchTab(AppTab.Decoder));
             AddDesktopIcon("Bruteforce", OSIconFactory.GetDesktopTerminal(), new Vector2(134f, -130f), () => SwitchTab(AppTab.Bruteforce));
             AddDesktopIcon("Data Center", OSIconFactory.GetDesktopDataCenter(), new Vector2(134f, -242f), () => SwitchTab(AppTab.DataCenter));
             AddDesktopIcon("Proxy / VPN", OSIconFactory.GetDesktopProxy(), new Vector2(134f, -354f), OpenProxyWindow);
 
-            // Правая сторона: DarkNet Market (как Shadow Market на референсе)
-            var marketIcon = AddDesktopIcon("DarkNet Market", OSIconFactory.GetDesktopMarket(), Vector2.zero, () => SwitchTab(AppTab.SideJobsShop));
+                  var marketIcon = AddDesktopIcon("zeroDay Market", OSIconFactory.GetDesktopMarket(), Vector2.zero, () => SwitchTab(AppTab.SideJobsShop));
             var mrt = marketIcon.GetComponent<RectTransform>();
             mrt.anchorMin = new Vector2(1f, 1f);
             mrt.anchorMax = new Vector2(1f, 1f);
@@ -267,8 +248,7 @@ namespace Project.LinuxOS
             _notifyPopup = box.gameObject;
             _notifyPopup.SetActive(false);
 
-            // Полоска шага обучения (видна только пока идёт обучение 1-го дня)
-            var tutBox = UITheme.CreatePanel(_overlayLayer, "TutorialHintBar", new Color(0.09f, 0.10f, 0.12f, 0.94f));
+                  var tutBox = UITheme.CreatePanel(_overlayLayer, "TutorialHintBar", new Color(0.09f, 0.10f, 0.12f, 0.94f));
             tutBox.anchorMin = new Vector2(0.5f, 0f);
             tutBox.anchorMax = new Vector2(0.5f, 0f);
             tutBox.pivot = new Vector2(0.5f, 0f);
@@ -288,21 +268,20 @@ namespace Project.LinuxOS
         {
             _windowManager.CreateOrFocusWindow(
                 "proxy_vpn",
-                "Proxy / VPN",
-                new Vector2(680f, 470f),
-                UITheme.BgDesktop,
+                "RootKit // Proxy",
+                new Vector2(620f, 440f),
+                UITheme.HackerPanelBg,
                 (content, win) =>
                 {
                     _proxyView = content.gameObject.AddComponent<ProxyAppView>();
                     _proxyView.Initialize(content);
                 },
                 explicitPos: new Vector2(120f, 40f),
-                minSize: new Vector2(520f, 360f));
+                minSize: new Vector2(480f, 340f));
             _proxyView?.Refresh();
         }
 
-        // === ОТКРЫТИЕ СИСТЕМНЫХ ОКОН ===
-
+  
         public void OpenMyComputerWindow()
         {
             _windowManager.CreateOrFocusWindow(
@@ -377,8 +356,7 @@ namespace Project.LinuxOS
                 minSize: new Vector2(420f, 300f));
         }
 
-        // === ОТКРЫТИЕ ПРИЛОЖЕНИЙ ГЕЙМЛУПА В ВИДЕ ПЕРЕТАСКИВАЕМЫХ ОКОН ===
-
+  
         public void SwitchTab(AppTab tab)
         {
             switch (tab)
@@ -386,16 +364,16 @@ namespace Project.LinuxOS
                 case AppTab.Mail:
                     _windowManager.CreateOrFocusWindow(
                         "mail",
-                        "Mail & Tickets",
-                        new Vector2(1060f, 640f),
-                        UITheme.BgDesktop,
+                        "Mail",
+                        new Vector2(960f, 600f),
+                        UITheme.LightWindowBg,
                         (content, win) =>
                         {
                             _mailView = content.gameObject.AddComponent<MailAppView>();
                             _mailView.Initialize(this, content);
                         },
                         explicitPos: new Vector2(40f, 40f),
-                        minSize: new Vector2(760f, 480f));
+                        minSize: new Vector2(720f, 450f));
                     _mailView?.Refresh();
                     break;
 
@@ -403,15 +381,15 @@ namespace Project.LinuxOS
                     _windowManager.CreateOrFocusWindow(
                         "browser",
                         "Intranet Browser",
-                        new Vector2(1140f, 700f),
-                        UITheme.BgDesktop,
+                        new Vector2(1060f, 660f),
+                        UITheme.LightWindowBg,
                         (content, win) =>
                         {
                             _browserView = content.gameObject.AddComponent<BrowserAppView>();
                             _browserView.Initialize(this, content);
                         },
                         explicitPos: new Vector2(90f, 20f),
-                        minSize: new Vector2(820f, 500f));
+                        minSize: new Vector2(780f, 480f));
                     _browserView?.Refresh();
                     break;
 
@@ -419,23 +397,23 @@ namespace Project.LinuxOS
                     _windowManager.CreateOrFocusWindow(
                         "decoder",
                         "Key Decoder",
-                        new Vector2(980f, 640f),
-                        UITheme.BgDesktop,
+                        new Vector2(880f, 580f),
+                        UITheme.HackerPanelBg,
                         (content, win) =>
                         {
                             _decoderView = content.gameObject.AddComponent<DecoderAppView>();
                             _decoderView.Initialize(this, content);
                         },
                         explicitPos: new Vector2(-40f, 10f),
-                        minSize: new Vector2(740f, 500f));
+                        minSize: new Vector2(680f, 460f));
                     _decoderView?.Refresh();
                     break;
 
                 case AppTab.Bruteforce:
                     _windowManager.CreateOrFocusWindow(
                         "bruteforce",
-                        "Bruteforce // Bypass Security",
-                        new Vector2(1080f, 700f),
+                        "skyBREAK // Bruteforce",
+                        new Vector2(980f, 640f),
                         UITheme.TerminalBg,
                         (content, win) =>
                         {
@@ -443,39 +421,39 @@ namespace Project.LinuxOS
                             _bruteforceView.Initialize(this, content);
                         },
                         explicitPos: new Vector2(20f, -10f),
-                        minSize: new Vector2(820f, 540f));
+                        minSize: new Vector2(760f, 500f));
                     _bruteforceView?.Refresh();
                     break;
 
                 case AppTab.DataCenter:
                     _windowManager.CreateOrFocusWindow(
                         "datacenter",
-                        "Home Data Center",
-                        new Vector2(980f, 640f),
-                        UITheme.BgDesktop,
+                        "Data Center // Dossiers",
+                        new Vector2(860f, 640f),
+                        UITheme.HackerPanelBg,
                         (content, win) =>
                         {
                             _dataCenterView = content.gameObject.AddComponent<DataCenterAppView>();
                             _dataCenterView.Initialize(this, content);
                         },
                         explicitPos: new Vector2(70f, -20f),
-                        minSize: new Vector2(720f, 460f));
+                        minSize: new Vector2(680f, 480f));
                     _dataCenterView?.Refresh();
                     break;
 
                 case AppTab.SideJobsShop:
                     _windowManager.CreateOrFocusWindow(
                         "market",
-                        "DarkNet Market & Jobs",
-                        new Vector2(1040f, 660f),
-                        UITheme.BgDesktop,
+                        "zeroDay Market",
+                        new Vector2(680f, 560f),
+                        UITheme.MarketRowBg,
                         (content, win) =>
                         {
                             _sideJobsView = content.gameObject.AddComponent<SideJobsShopAppView>();
                             _sideJobsView.Initialize(this, content);
                         },
-                        explicitPos: new Vector2(110f, 30f),
-                        minSize: new Vector2(780f, 500f));
+                        explicitPos: new Vector2(140f, 30f),
+                        minSize: new Vector2(540f, 420f));
                     _sideJobsView?.Refresh();
                     break;
             }
@@ -520,6 +498,17 @@ namespace Project.LinuxOS
         {
             var gm = GameManager.Instance;
             if (gm == null || _vfs == null) return;
+
+            if (gm.LastValidationReport != null)
+            {
+                string time = PlayerState.Instance != null ? PlayerState.Instance.GetFormattedTime() : "Сейчас";
+                _vfs.AddFile(
+                    VirtualFileSystem.LogsPath,
+                    "config_validation.log",
+                    VfsEntryType.LogFile,
+                    gm.LastValidationReport.BuildLogText(),
+                    time);
+            }
 
             foreach (var srv in gm.Servers.Where(s => s.IsParsed))
             {

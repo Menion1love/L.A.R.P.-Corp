@@ -7,12 +7,6 @@ using Project.LarpCore;
 
 namespace Project.LinuxOS
 {
-    /// <summary>
-    /// Верхний таскбар Linux OS (в стиле референсов WTTG2 / Xfce):
-    /// слева — меню приложений, баланс и вкладки открытых/свёрнутых окон;
-    /// по центру — игровые часы из PlayerState;
-    /// справа — Trace, Wi-Fi (с выпадающим списком сетей + диалогом пароля), звук и питание.
-    /// </summary>
     public class OSTaskbar : MonoBehaviour
     {
         private LarpDesktopOS _desktop;
@@ -27,8 +21,7 @@ namespace Project.LinuxOS
         private Image _wifiTrayIcon;
         private Image _speakerTrayIcon;
 
-        // Выпадающие меню поверх рабочего стола
-        private GameObject _dismissBackdrop;
+          private GameObject _dismissBackdrop;
         private GameObject _wifiDropdown;
         private RectTransform _wifiListContent;
         private GameObject _appsDropdown;
@@ -89,15 +82,13 @@ namespace Project.LinuxOS
 
         private void BuildTopBar(RectTransform bar)
         {
-            // Тонкая нижняя граница бара
-            var bottomBorder = UITheme.CreatePanel(bar, "BottomBorder", new Color(0.03f, 0.03f, 0.04f, 1f));
+                  var bottomBorder = UITheme.CreatePanel(bar, "BottomBorder", new Color(0.03f, 0.03f, 0.04f, 1f));
             bottomBorder.anchorMin = new Vector2(0f, 0f);
             bottomBorder.anchorMax = new Vector2(1f, 0f);
             bottomBorder.pivot = new Vector2(0.5f, 0f);
             bottomBorder.sizeDelta = new Vector2(0f, 1f);
 
-            // --- ЛЕВАЯ СЕКЦИЯ: Apps + баланс + вкладки окон ---
-            var leftRow = UITheme.CreatePanel(bar, "LeftSection", new Color(0, 0, 0, 0));
+                  var leftRow = UITheme.CreatePanel(bar, "LeftSection", new Color(0, 0, 0, 0));
             leftRow.anchorMin = new Vector2(0f, 0f);
             leftRow.anchorMax = new Vector2(0.45f, 1f);
             leftRow.offsetMin = new Vector2(8f, 4f);
@@ -131,8 +122,7 @@ namespace Project.LinuxOS
             th.childForceExpandHeight = true;
             th.childForceExpandWidth = false;
 
-            // --- ЦЕНТР: Часы (как "10:06 PM" на референсах) ---
-            var clockBtn = UITheme.CreateButton(bar, "ClockBtn", "10:00 PM", new Color(0, 0, 0, 0), UITheme.TextPrimary, 19f, () =>
+                  var clockBtn = UITheme.CreateButton(bar, "ClockBtn", "10:00 PM", new Color(0, 0, 0, 0), UITheme.TextPrimary, 19f, () =>
             {
                 PlayerState.Instance?.ToggleClockFormat();
             });
@@ -144,8 +134,7 @@ namespace Project.LinuxOS
             clockRt.anchoredPosition = Vector2.zero;
             _clockText = clockBtn.GetComponentInChildren<TextMeshProUGUI>();
 
-            // --- ПРАВАЯ СЕКЦИЯ (Системный трей): Trace + Wi-Fi + Звук + Питание ---
-            var rightRow = UITheme.CreatePanel(bar, "RightSection", new Color(0, 0, 0, 0));
+                  var rightRow = UITheme.CreatePanel(bar, "RightSection", new Color(0, 0, 0, 0));
             rightRow.anchorMin = new Vector2(0.65f, 0f);
             rightRow.anchorMax = new Vector2(1f, 1f);
             rightRow.offsetMin = new Vector2(0f, 3f);
@@ -221,8 +210,7 @@ namespace Project.LinuxOS
 
         private void BuildOverlayMenus()
         {
-            // Прозрачный фон для закрытия любого меню по клику мимо
-            var backdropRt = UITheme.CreatePanel(_overlayLayer, "DropdownBackdrop", new Color(0, 0, 0, 0.001f));
+                  var backdropRt = UITheme.CreatePanel(_overlayLayer, "DropdownBackdrop", new Color(0, 0, 0, 0.001f));
             UITheme.StretchFill(backdropRt);
             var bdBtn = backdropRt.gameObject.AddComponent<Button>();
             bdBtn.transition = Selectable.Transition.None;
@@ -230,8 +218,7 @@ namespace Project.LinuxOS
             _dismissBackdrop = backdropRt.gameObject;
             _dismissBackdrop.SetActive(false);
 
-            // --- 1. WI-FI DROPDOWN (как на втором референсе: светло-серый список справа сверху!) ---
-            var wifiPanel = UITheme.CreatePanel(_overlayLayer, "WifiDropdown", new Color(0.88f, 0.89f, 0.90f, 0.99f));
+                  var wifiPanel = UITheme.CreatePanel(_overlayLayer, "WifiDropdown", new Color(0.88f, 0.89f, 0.90f, 0.99f));
             wifiPanel.anchorMin = new Vector2(1f, 1f);
             wifiPanel.anchorMax = new Vector2(1f, 1f);
             wifiPanel.pivot = new Vector2(1f, 1f);
@@ -271,8 +258,7 @@ namespace Project.LinuxOS
             _wifiDropdown = wifiPanel.gameObject;
             _wifiDropdown.SetActive(false);
 
-            // --- 2. APPS DROPDOWN (слева сверху) ---
-            var appsPanel = UITheme.CreatePanel(_overlayLayer, "AppsDropdown", new Color(0.14f, 0.15f, 0.17f, 0.99f));
+                  var appsPanel = UITheme.CreatePanel(_overlayLayer, "AppsDropdown", new Color(0.14f, 0.15f, 0.17f, 0.99f));
             appsPanel.anchorMin = new Vector2(0f, 1f);
             appsPanel.anchorMax = new Vector2(0f, 1f);
             appsPanel.pivot = new Vector2(0f, 1f);
@@ -306,8 +292,7 @@ namespace Project.LinuxOS
             _appsDropdown = appsPanel.gameObject;
             _appsDropdown.SetActive(false);
 
-            // --- 3. POWER DROPDOWN (справа сверху) ---
-            var powerPanel = UITheme.CreatePanel(_overlayLayer, "PowerDropdown", new Color(0.14f, 0.15f, 0.17f, 0.99f));
+                  var powerPanel = UITheme.CreatePanel(_overlayLayer, "PowerDropdown", new Color(0.14f, 0.15f, 0.17f, 0.99f));
             powerPanel.anchorMin = new Vector2(1f, 1f);
             powerPanel.anchorMax = new Vector2(1f, 1f);
             powerPanel.pivot = new Vector2(1f, 1f);
@@ -439,8 +424,7 @@ namespace Project.LinuxOS
                 var ssidTxt = UITheme.CreateText(row, "Ssid", net.Ssid, 15f, UITheme.TextDark, TextAlignmentOptions.MidlineLeft, isConnected ? FontStyles.Bold : FontStyles.Normal);
                 UITheme.AddLayout(ssidTxt, flexWidth: 1f);
 
-                // Замочек только у запароленных сетей (у единственной открытой сети замка нет!)
-                var lockGo = new GameObject("Lock", typeof(RectTransform), typeof(Image));
+                          var lockGo = new GameObject("Lock", typeof(RectTransform), typeof(Image));
                 lockGo.transform.SetParent(row, false);
                 var lockImg = lockGo.GetComponent<Image>();
                 lockImg.sprite = OSIconFactory.GetLockIcon(UITheme.TextDark);

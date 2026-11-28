@@ -492,11 +492,10 @@ Shader "Hidden/UltraLoFiPipeline/UltraPostProcessAndUpscale"
                     color = lerp(_UltraVignetteColor.rgb, color, vMask);
                 }
 
-                // 10. Organic Film Grain (active in Low-Res mode or when explicitly boosted)
+                // Static film grain without per-frame flicker
                 if (_UltraUpscaleParams.w > 0.5 && _UltraGrainParams.x > 0.5 && _UltraGrainParams.y > 0.001)
                 {
-                    float2 grainCoord = (float2)lowPixelCoord + float2(_UltraGrainParams.w * 17.13, _UltraGrainParams.w * 31.71);
-                    float grain = InterleavedGradientNoisePost(grainCoord);
+                    float grain = InterleavedGradientNoisePost((float2)lowPixelCoord);
                     float lumaResp = lerp(1.0, 1.0 - saturate(Luminance(color)), _UltraGrainParams.z);
                     color = saturate(color + grain * _UltraGrainParams.y * lumaResp);
                 }

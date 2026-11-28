@@ -9,10 +9,6 @@ using Project.LinuxOS;
 
 namespace Project.UI
 {
-    /// <summary>
-    /// Минималистичное главное меню игры в стиле референса (Welcome to the Game), на чистом чёрном фоне (#000000):
-    /// NEW GAME / CONTINUE / OPTIONS / QUIT + минималистичная панель настроек.
-    /// </summary>
     public class MainMenuController : MonoBehaviour
     {
         public static MainMenuController Instance { get; private set; }
@@ -28,8 +24,7 @@ namespace Project.UI
         private Button _continueBtn;
         private TextMeshProUGUI _continueLabel;
 
-        // Опции
-        private TextMeshProUGUI _volumeValueText;
+          private TextMeshProUGUI _volumeValueText;
         private TextMeshProUGUI _clockValueText;
         private TextMeshProUGUI _displayValueText;
         private float _masterVolume = 1f;
@@ -73,8 +68,7 @@ namespace Project.UI
         {
             if (!IsOpen)
             {
-                // Открытие меню паузы по Esc, когда игрок в комнате и нет открытых модалок
-                if (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
+                          if (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
                 {
                     bool atPC = PlayerStateController.Instance != null &&
                                 (PlayerStateController.Instance.IsAtComputer || PlayerStateController.Instance.IsFlying);
@@ -89,8 +83,7 @@ namespace Project.UI
                 return;
             }
 
-            // Мягкое мерцание красной точки LIVE и живой счётчик наблюдателей
-            if (_liveDot != null)
+                  if (_liveDot != null)
             {
                 float alpha = 0.45f + 0.55f * (0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * 2.4f));
                 _liveDot.color = new Color(0.86f, 0.12f, 0.12f, alpha);
@@ -129,21 +122,18 @@ namespace Project.UI
 
             var rootRt = GetComponent<RectTransform>();
 
-            // Чисто чёрный фон (#000000) как просил пользователь
-            var bg = UITheme.CreatePanel(rootRt, "BlackBackground", Color.black);
+                  var bg = UITheme.CreatePanel(rootRt, "BlackBackground", Color.black);
             UITheme.StretchFill(bg);
             _rootPanel = bg.gameObject;
 
-            // Ненавязчивая верхняя полоса LIVE + счётчик наблюдателей (как на 1-м фото)
-            var liveRow = UITheme.CreatePanel(bg, "LiveStrip", new Color(0, 0, 0, 0));
+                  var liveRow = UITheme.CreatePanel(bg, "LiveStrip", new Color(0, 0, 0, 0));
             liveRow.anchorMin = new Vector2(0.5f, 0.5f);
             liveRow.anchorMax = new Vector2(0.5f, 0.5f);
             liveRow.pivot = new Vector2(0.5f, 0.5f);
             liveRow.sizeDelta = new Vector2(1180f, 34f);
             liveRow.anchoredPosition = new Vector2(0f, 220f);
 
-            // Слева: красная точка + LIVE
-            var leftLive = UITheme.CreatePanel(liveRow, "LeftLive", new Color(0, 0, 0, 0));
+                  var leftLive = UITheme.CreatePanel(liveRow, "LeftLive", new Color(0, 0, 0, 0));
             leftLive.anchorMin = new Vector2(0f, 0f);
             leftLive.anchorMax = new Vector2(0f, 1f);
             leftLive.pivot = new Vector2(0f, 0.5f);
@@ -161,8 +151,7 @@ namespace Project.UI
             var liveTxt = UITheme.CreateText(leftLive, "LiveTxt", "LIVE", 20f, new Color(0.85f, 0.85f, 0.85f, 1f), TextAlignmentOptions.MidlineLeft, FontStyles.Normal);
             liveTxt.rectTransform.sizeDelta = new Vector2(90f, 28f);
 
-            // Справа: зелёный глаз + счётчик
-            var rightEye = UITheme.CreatePanel(liveRow, "RightEye", new Color(0, 0, 0, 0));
+                  var rightEye = UITheme.CreatePanel(liveRow, "RightEye", new Color(0, 0, 0, 0));
             rightEye.anchorMin = new Vector2(1f, 0f);
             rightEye.anchorMax = new Vector2(1f, 1f);
             rightEye.pivot = new Vector2(1f, 0.5f);
@@ -184,8 +173,7 @@ namespace Project.UI
             _viewersText = UITheme.CreateText(rightEye, "Viewers", _viewerCount.ToString("N0"), 19f, new Color(0.75f, 0.75f, 0.75f, 1f), TextAlignmentOptions.MidlineRight, FontStyles.Normal, monospace: true);
             _viewersText.rectTransform.sizeDelta = new Vector2(84f, 28f);
 
-            // --- ЦЕНТРАЛЬНЫЙ ЗАГОЛОВОК (как WELCOME / TO / THE GAME) ---
-            var titleBlock = UITheme.CreatePanel(bg, "TitleBlock", new Color(0, 0, 0, 0));
+                  var titleBlock = UITheme.CreatePanel(bg, "TitleBlock", new Color(0, 0, 0, 0));
             titleBlock.anchorMin = new Vector2(0.5f, 0.5f);
             titleBlock.anchorMax = new Vector2(0.5f, 0.5f);
             titleBlock.pivot = new Vector2(0.5f, 0.5f);
@@ -212,8 +200,7 @@ namespace Project.UI
             redTitle.characterSpacing = 14f;
             UITheme.AddLayout(redTitle, prefHeight: 64f);
 
-            // --- КНОПКИ ГЛАВНОГО МЕНЮ (чистый текст без рамок, как на 1-м фото) ---
-            var menuBox = UITheme.CreatePanel(bg, "MenuButtons", new Color(0, 0, 0, 0));
+                  var menuBox = UITheme.CreatePanel(bg, "MenuButtons", new Color(0, 0, 0, 0));
             menuBox.anchorMin = new Vector2(0.5f, 0.5f);
             menuBox.anchorMax = new Vector2(0.5f, 0.5f);
             menuBox.pivot = new Vector2(0.5f, 0.5f);
@@ -233,14 +220,12 @@ namespace Project.UI
             (_continueBtn, _continueLabel) = CreateTextOnlyMenuButton(menuBox, "CONTINUE", ResumeSession);
             CreateTextOnlyMenuButton(menuBox, "OPTIONS", ShowOptions);
 
-            // Отступ перед QUIT как на референсе
-            var gap = UITheme.CreatePanel(menuBox, "QuitGap", new Color(0, 0, 0, 0));
+                  var gap = UITheme.CreatePanel(menuBox, "QuitGap", new Color(0, 0, 0, 0));
             UITheme.AddLayout(gap, prefHeight: 36f);
 
             CreateTextOnlyMenuButton(menuBox, "QUIT", QuitGame);
 
-            // --- ПАНЕЛЬ НАСТРОЕК (OPTIONS) ---
-            BuildOptionsPanel(bg);
+                  BuildOptionsPanel(bg);
         }
 
         private (Button btn, TextMeshProUGUI label) CreateTextOnlyMenuButton(Transform parent, string text, Action onClick)
@@ -395,8 +380,7 @@ namespace Project.UI
                 GameManager.Instance.IsModalOpen = false;
             }
 
-            // Запускаем скорректированный Day 1 Game Loop с 08:00 утра!
-            Day1StoryController.EnsureInstance().StartDay1FromBeginning();
+                  Day1StoryController.EnsureInstance().StartDay1FromBeginning();
         }
 
         private void ResumeSession()

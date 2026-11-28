@@ -6,10 +6,6 @@ using Project.LarpCore;
 
 namespace Project.LinuxOS
 {
-    /// <summary>
-    /// Приложение «Декодер и Сборщик ключа» — Шаги 2 и 3 Core Loop:
-    /// сборка пронумерованных частей ключа и декодирование зашифрованных фрагментов (Base64, HEX, ROT13).
-    /// </summary>
     public class DecoderAppView : MonoBehaviour
     {
         private RectTransform _serverTabsRow;
@@ -25,69 +21,70 @@ namespace Project.LinuxOS
 
         public void Initialize(LarpDesktopOS desktop, RectTransform root)
         {
+            var bg = root.GetComponent<Image>();
+            if (bg != null) bg.color = UITheme.HackerPanelBg;
+
             _desktop = desktop;
 
             var v = root.gameObject.AddComponent<VerticalLayoutGroup>();
-            v.spacing = 14;
-            v.padding = new RectOffset(18, 18, 16, 16);
+            v.spacing = 10;
+            v.padding = new RectOffset(14, 14, 12, 12);
             v.childControlWidth = true;
             v.childControlHeight = true;
             v.childForceExpandWidth = true;
             v.childForceExpandHeight = false;
 
-            var title = UITheme.CreateText(root, "Title", "СБОРЩИК КЛЮЧЕЙ И ПРОГРАММА-ДЕКОДЕР", 24, UITheme.AccentCyan, TextAlignmentOptions.MidlineLeft, FontStyles.Bold);
-            UITheme.AddLayout(title, prefHeight: 36);
+            var title = UITheme.CreateText(root, "Title", "KEY ASSEMBLER // CRYPTO DECODER", 16, UITheme.WindowOrange, TextAlignmentOptions.MidlineLeft, FontStyles.Bold, monospace: true);
+            UITheme.AddLayout(title, prefHeight: 24);
 
-            // Выбор целевого сервера
             _serverTabsRow = UITheme.CreatePanel(root, "ServerTabs", new Color(0, 0, 0, 0));
-            UITheme.AddLayout(_serverTabsRow, prefHeight: 50);
+            UITheme.AddLayout(_serverTabsRow, prefHeight: 38);
             var stH = _serverTabsRow.gameObject.AddComponent<HorizontalLayoutGroup>();
-            stH.spacing = 12;
+            stH.spacing = 8;
             stH.childControlWidth = true;
             stH.childControlHeight = true;
             stH.childForceExpandHeight = true;
             stH.childForceExpandWidth = true;
 
-            // 3 слота ключа
             _slotsRow = UITheme.CreatePanel(root, "KeySlots", new Color(0, 0, 0, 0));
-            UITheme.AddLayout(_slotsRow, prefHeight: 175);
+            UITheme.AddLayout(_slotsRow, prefHeight: 136);
             var slH = _slotsRow.gameObject.AddComponent<HorizontalLayoutGroup>();
-            slH.spacing = 16;
+            slH.spacing = 10;
             slH.childControlWidth = true;
             slH.childControlHeight = true;
             slH.childForceExpandHeight = true;
             slH.childForceExpandWidth = true;
 
-            // Итоговый собранный ключ
-            var resultRow = UITheme.CreatePanel(root, "AssembledRow", UITheme.BgPanel);
-            UITheme.AddLayout(resultRow, prefHeight: 74);
+            var resultRow = UITheme.CreatePanel(root, "AssembledRow", UITheme.HackerFieldBg);
+            UITheme.AddLayout(resultRow, prefHeight: 54);
+            UITheme.AddBorder(resultRow, UITheme.HackerBorder, 1f);
             var rH = resultRow.gameObject.AddComponent<HorizontalLayoutGroup>();
-            rH.spacing = 16;
-            rH.padding = new RectOffset(20, 16, 12, 12);
+            rH.spacing = 12;
+            rH.padding = new RectOffset(14, 10, 7, 7);
             rH.childControlWidth = true;
             rH.childControlHeight = true;
             rH.childForceExpandHeight = true;
             rH.childForceExpandWidth = false;
 
-            _assembledKeyText = UITheme.CreateText(resultRow, "AssembledKey", "СОБРАННЫЙ КЛЮЧ: ????-????-????", 24, UITheme.AccentAmber, TextAlignmentOptions.MidlineLeft, FontStyles.Bold);
+            _assembledKeyText = UITheme.CreateText(resultRow, "AssembledKey", "KEY BUFFER: ????-????-????", 18, UITheme.AccentAmber, TextAlignmentOptions.MidlineLeft, FontStyles.Bold, monospace: true);
             UITheme.AddLayout(_assembledKeyText, flexWidth: 1);
 
             _goBruteforceBtn = UITheme.CreateButton(
                 resultRow,
                 "GoBruteBtn",
-                "Передать ключ в Bruteforce →",
-                UITheme.AccentGreen,
-                UITheme.TextDark,
-                19,
+                "SEND TO BRUTEFORCE",
+                UITheme.WindowOrange,
+                Color.white,
+                14,
                 () => _desktop.OpenBruteforceForServer(_selectedServerId));
-            UITheme.AddLayout(_goBruteforceBtn, prefWidth: 360);
+            UITheme.AddLayout(_goBruteforceBtn, prefWidth: 210);
 
-            // Панель декодера
-            _decoderWorkArea = UITheme.CreatePanel(root, "DecoderArea", UITheme.BgPanel);
+            _decoderWorkArea = UITheme.CreatePanel(root, "DecoderArea", UITheme.HackerFieldBg);
             UITheme.AddLayout(_decoderWorkArea, flexHeight: 1);
+            UITheme.AddBorder(_decoderWorkArea, UITheme.HackerBorder, 1f);
             var dv = _decoderWorkArea.gameObject.AddComponent<VerticalLayoutGroup>();
-            dv.spacing = 14;
-            dv.padding = new RectOffset(20, 20, 18, 18);
+            dv.spacing = 10;
+            dv.padding = new RectOffset(16, 16, 14, 14);
             dv.childControlWidth = true;
             dv.childControlHeight = true;
             dv.childForceExpandWidth = true;
@@ -105,29 +102,28 @@ namespace Project.LinuxOS
             if (visibleServers.All(s => s.Id != _selectedServerId))
                 _selectedServerId = visibleServers.FirstOrDefault()?.Id;
 
-            // 1. Вкладки серверов
             UITheme.ClearChildren(_serverTabsRow);
             foreach (var srv in visibleServers)
             {
                 bool active = srv.Id == _selectedServerId;
-                string mark = srv.IsHacked ? " [ВЗЛОМАН]" : (gm.IsServerKeyComplete(srv.Id) ? " [КЛЮЧ ГОТОВ]" : "");
+                string mark = srv.IsHacked ? " [DONE]" : (gm.IsServerKeyComplete(srv.Id) ? " [READY]" : "");
                 string idCopy = srv.Id;
                 UITheme.CreateButton(
                     _serverTabsRow,
                     "SrvTab_" + srv.Id,
                     srv.DisplayName + mark,
-                    active ? UITheme.AccentCyan : UITheme.BgCard,
-                    active ? UITheme.TextDark : UITheme.TextPrimary,
-                    16,
+                    active ? UITheme.WindowOrange : UITheme.HackerSteelBtn,
+                    Color.white,
+                    14,
                     () =>
                     {
                         _selectedServerId = idCopy;
                         _selectedFragmentId = null;
                         Refresh();
-                    });
+                    },
+                    monospace: true);
             }
 
-            // 2. Слоты фрагментов выбранного сервера
             var frags = gm.GetFragmentsForServer(_selectedServerId);
             if (string.IsNullOrEmpty(_selectedFragmentId) || frags.All(f => f.Id != _selectedFragmentId))
             {
@@ -138,11 +134,14 @@ namespace Project.LinuxOS
             foreach (var frag in frags)
             {
                 bool isSel = frag.Id == _selectedFragmentId;
-                Color borderBg = !frag.IsFound
-                    ? UITheme.BgDesktop
-                    : (frag.IsDecoded ? new Color(0.08f, 0.24f, 0.16f, 1f) : (isSel ? UITheme.BgCardHover : UITheme.BgCard));
+                Color cardBg = UITheme.HackerFieldBg;
+                Color border = !frag.IsFound
+                    ? new Color(0.22f, 0.25f, 0.29f, 1f)
+                    : (frag.IsDecoded ? UITheme.TerminalGreen : (isSel ? UITheme.WindowOrange : UITheme.HackerBorder));
 
-                var slotCard = UITheme.CreatePanel(_slotsRow, "Slot_" + frag.SlotIndex, borderBg);
+                var slotCard = UITheme.CreatePanel(_slotsRow, "Slot_" + frag.SlotIndex, cardBg);
+                UITheme.AddBorder(slotCard, border, isSel ? 1.8f : 1f);
+
                 var btn = slotCard.gameObject.AddComponent<Button>();
                 btn.targetGraphic = slotCard.GetComponent<Image>();
                 string fId = frag.Id;
@@ -154,39 +153,77 @@ namespace Project.LinuxOS
                 });
 
                 var sv = slotCard.gameObject.AddComponent<VerticalLayoutGroup>();
-                sv.spacing = 8;
-                sv.padding = new RectOffset(16, 16, 14, 14);
+                sv.spacing = 6;
+                sv.padding = new RectOffset(12, 12, 10, 10);
                 sv.childControlWidth = true;
                 sv.childControlHeight = true;
 
                 string stateTxt = !frag.IsFound
-                    ? "<color=#FF4B5C>НЕ НАЙДЕН</color>"
-                    : (frag.IsDecoded ? "<color=#2EE676>ГОТОВ К РАБОТЕ</color>" : "<color=#FFB84D>ТРЕБУЕТ ДЕКОДИРОВАНИЯ</color>");
+                    ? "<color=#D14343>MISSING</color>"
+                    : (frag.IsDecoded ? "<color=#3DB861>DECODED</color>" : "<color=#D9682A>ENCRYPTED</color>");
 
-                var h1 = UITheme.CreateText(slotCard, "H1", $"ЧАСТЬ КЛЮЧА #{frag.SlotIndex}  |  {stateTxt}", 16, UITheme.TextPrimary, TextAlignmentOptions.MidlineLeft, FontStyles.Bold);
-                UITheme.AddLayout(h1, prefHeight: 28);
+                var h1 = UITheme.CreateText(slotCard, "H1", $"SLOT #{frag.SlotIndex}  |  {stateTxt}", 13, UITheme.TextPrimary, TextAlignmentOptions.MidlineLeft, FontStyles.Bold, monospace: true);
+                UITheme.AddLayout(h1, prefHeight: 22);
 
                 string valStr = !frag.IsFound
-                    ? "Ищите в Браузере:\n" + frag.SourceUrl
-                    : (frag.IsDecoded ? $"Значение: <b>{frag.DecodedValue}</b>" : $"Сырой код: <color=#FFB84D><b>{frag.RawValue}</b></color>\nКликните, чтобы декодировать ниже");
+                    ? "Source:\n" + frag.SourceUrl
+                    : (frag.IsDecoded ? $"VALUE:\n<color=#3DB861><b>{frag.DecodedValue}</b></color>" : $"RAW:\n<color=#E69F38><b>{frag.RawValue}</b></color>");
 
-                var h2 = UITheme.CreateText(slotCard, "H2", valStr, 18, frag.IsFound ? UITheme.TextPrimary : UITheme.TextMuted);
+                var h2 = UITheme.CreateText(slotCard, "H2", valStr, 15, frag.IsFound ? UITheme.TextPrimary : UITheme.TextMuted, TextAlignmentOptions.TopLeft, FontStyles.Normal, monospace: true);
                 UITheme.AddLayout(h2, flexHeight: 1);
             }
 
-            // 3. Собранный ключ
             bool complete = gm.IsServerKeyComplete(_selectedServerId);
             string assembled = gm.GetAssembledKey(_selectedServerId);
-            _assembledKeyText.text = $"СОБРАННЫЙ КЛЮЧ:  {assembled}";
-            _assembledKeyText.color = complete ? UITheme.AccentGreen : UITheme.AccentAmber;
+            _assembledKeyText.text = $"KEY BUFFER:  {assembled}";
+            _assembledKeyText.color = complete ? UITheme.TerminalGreen : UITheme.AccentAmber;
             _goBruteforceBtn.interactable = complete;
 
-            // 4. Рабочая зона декодера
             UITheme.ClearChildren(_decoderWorkArea);
             var activeFrag = frags.FirstOrDefault(f => f.Id == _selectedFragmentId);
 
-            var decHeader = UITheme.CreateText(_decoderWorkArea, "DecHdr", "ДЕКОДЕР ФРАГМЕНТОВ (выберите алгоритм расшифровки)", 20, UITheme.AccentCyan, TextAlignmentOptions.MidlineLeft, FontStyles.Bold);
-            UITheme.AddLayout(decHeader, prefHeight: 32);
+            var decHeader = UITheme.CreateText(_decoderWorkArea, "DecHdr", "CIPHER WORKBENCH", 13, UITheme.TextMuted, TextAlignmentOptions.MidlineLeft, FontStyles.Bold, monospace: true);
+            UITheme.AddLayout(decHeader, prefHeight: 20);
+
+            var story = Day1StoryController.Instance;
+            if (story != null && story.Stage == Day1Stage.TutorialFatigueEnergyDrink)
+            {
+                var alert = UITheme.CreatePanel(_decoderWorkArea, "FatigueAlert", new Color(0.24f, 0.11f, 0.06f, 1f));
+                UITheme.AddLayout(alert, prefHeight: 54);
+                UITheme.AddBorder(alert, UITheme.WindowOrange, 1.5f);
+                var ah = alert.gameObject.AddComponent<HorizontalLayoutGroup>();
+                ah.spacing = 10;
+                ah.padding = new RectOffset(12, 10, 8, 8);
+                ah.childControlWidth = true;
+                ah.childControlHeight = true;
+                ah.childForceExpandHeight = true;
+                ah.childForceExpandWidth = false;
+
+                var aTxt = UITheme.CreateText(alert, "ATxt", "УСТАЛОСТЬ 85%! Встаньте от ПК и выпейте энергетик на столе в гостиной.", 14, UITheme.TextPrimary, TextAlignmentOptions.MidlineLeft, FontStyles.Bold);
+                UITheme.AddLayout(aTxt, flexWidth: 1);
+
+                var standBtn = UITheme.CreateButton(alert, "StandBtn", "ВСТАТЬ ОТ ПК (ESC)", UITheme.WindowOrange, Color.white, 13, () => PlayerStateController.Instance?.ExitComputer(), monospace: true);
+                UITheme.AddLayout(standBtn, prefWidth: 185);
+            }
+            else if (story != null && story.Stage == Day1Stage.TutorialTraceProxy)
+            {
+                var alert = UITheme.CreatePanel(_decoderWorkArea, "TraceAlert", new Color(0.24f, 0.11f, 0.06f, 1f));
+                UITheme.AddLayout(alert, prefHeight: 54);
+                UITheme.AddBorder(alert, UITheme.WindowOrange, 1.5f);
+                var ah = alert.gameObject.AddComponent<HorizontalLayoutGroup>();
+                ah.spacing = 10;
+                ah.padding = new RectOffset(12, 10, 8, 8);
+                ah.childControlWidth = true;
+                ah.childControlHeight = true;
+                ah.childForceExpandHeight = true;
+                ah.childForceExpandWidth = false;
+
+                var aTxt = UITheme.CreateText(alert, "ATxt", "TRACE 45%! Сначала смените IP через RootKit // Proxy.", 14, UITheme.TextPrimary, TextAlignmentOptions.MidlineLeft, FontStyles.Bold);
+                UITheme.AddLayout(aTxt, flexWidth: 1);
+
+                var proxyBtn = UITheme.CreateButton(alert, "ProxyBtn", "OPEN PROXY", UITheme.WindowOrange, Color.white, 13, () => _desktop.OpenProxyWindow(), monospace: true);
+                UITheme.AddLayout(proxyBtn, prefWidth: 145);
+            }
 
             if (activeFrag == null || !activeFrag.IsFound)
             {
@@ -195,10 +232,13 @@ namespace Project.LinuxOS
                     "NF",
                     activeFrag == null
                         ? "Выберите сервер выше."
-                        : $"Фрагмент #{activeFrag.SlotIndex} ещё не найден.\nПерейдите в Браузер на страницу: <b>{activeFrag.SourceUrl}</b>\nПодсказка: {activeFrag.Hint}",
-                    19,
-                    UITheme.TextMuted);
-                UITheme.AddLayout(notFound, prefHeight: 100);
+                        : $"Фрагмент #{activeFrag.SlotIndex} ещё не найден.\nОткройте в Браузере: <b>{activeFrag.SourceUrl}</b>\nПодсказка: {activeFrag.Hint}",
+                    15,
+                    UITheme.TextMuted,
+                    TextAlignmentOptions.TopLeft,
+                    FontStyles.Normal,
+                    monospace: true);
+                UITheme.AddLayout(notFound, prefHeight: 74);
 
                 if (activeFrag != null)
                 {
@@ -206,12 +246,13 @@ namespace Project.LinuxOS
                     var openPageBtn = UITheme.CreateButton(
                         _decoderWorkArea,
                         "OpenPageBtn",
-                        $"Перейти в Браузер → {u}",
-                        UITheme.AccentCyan,
-                        UITheme.TextDark,
-                        18,
-                        () => _desktop.OpenBrowserAtUrl(u));
-                    UITheme.AddLayout(openPageBtn, prefHeight: 52, prefWidth: 480);
+                        $"OPEN IN BROWSER  ->  {u}",
+                        UITheme.HackerSteelBtn,
+                        Color.white,
+                        14,
+                        () => _desktop.OpenBrowserAtUrl(u),
+                        monospace: true);
+                    UITheme.AddLayout(openPageBtn, prefHeight: 38, prefWidth: 380);
                 }
                 return;
             }
@@ -221,37 +262,62 @@ namespace Project.LinuxOS
                 var doneInfo = UITheme.CreateText(
                     _decoderWorkArea,
                     "DoneInfo",
-                    $"<color=#2EE676>[OK] Фрагмент #{activeFrag.SlotIndex} уже расшифрован!</color>\nИсходная строка: {activeFrag.RawValue}  →  Результат: <b>{activeFrag.DecodedValue}</b>",
-                    21,
-                    UITheme.TextPrimary);
-                UITheme.AddLayout(doneInfo, prefHeight: 80);
+                    $"<color=#3DB861>[OK] FRAGMENT #{activeFrag.SlotIndex} DECODED</color>\nINPUT:  {activeFrag.RawValue}\nOUTPUT: <b>{activeFrag.DecodedValue}</b>",
+                    15,
+                    UITheme.TextPrimary,
+                    TextAlignmentOptions.TopLeft,
+                    FontStyles.Normal,
+                    monospace: true);
+                UITheme.AddLayout(doneInfo, prefHeight: 62);
+
+                var nextMissing = frags.FirstOrDefault(f => !f.IsFound);
+                var nextEncrypted = frags.FirstOrDefault(f => f.IsFound && !f.IsDecoded);
+                if (nextEncrypted != null)
+                {
+                    string nextId = nextEncrypted.Id;
+                    var nextBtn = UITheme.CreateButton(_decoderWorkArea, "NextEncBtn", $"NEXT ENCRYPTED: SLOT #{nextEncrypted.SlotIndex}", UITheme.HackerSteelBtn, Color.white, 14, () =>
+                    {
+                        _selectedFragmentId = nextId;
+                        Refresh();
+                    }, monospace: true);
+                    UITheme.AddLayout(nextBtn, prefHeight: 36, prefWidth: 320);
+                }
+                else if (nextMissing != null)
+                {
+                    string u = nextMissing.SourceUrl;
+                    var openMissingBtn = UITheme.CreateButton(_decoderWorkArea, "NextMissBtn", $"FIND SLOT #{nextMissing.SlotIndex} -> {u}", UITheme.HackerSteelBtn, Color.white, 14, () => _desktop.OpenBrowserAtUrl(u), monospace: true);
+                    UITheme.AddLayout(openMissingBtn, prefHeight: 36, prefWidth: 420);
+                }
                 return;
             }
 
             var fragInfo = UITheme.CreateText(
                 _decoderWorkArea,
                 "FragInfo",
-                $"Входная строка (Часть #{activeFrag.SlotIndex}):  <color=#FFB84D><b>{activeFrag.RawValue}</b></color>\nПодсказка инспекции: {activeFrag.Hint}",
-                20,
-                UITheme.TextPrimary);
-            UITheme.AddLayout(fragInfo, prefHeight: 68);
+                $"INPUT (SLOT #{activeFrag.SlotIndex}):  <color=#E69F38><b>{activeFrag.RawValue}</b></color>\nHINT: {activeFrag.Hint}",
+                15,
+                UITheme.TextPrimary,
+                TextAlignmentOptions.TopLeft,
+                FontStyles.Normal,
+                monospace: true);
+            UITheme.AddLayout(fragInfo, prefHeight: 50);
 
             var btnRow = UITheme.CreatePanel(_decoderWorkArea, "AlgoRow", new Color(0, 0, 0, 0));
-            UITheme.AddLayout(btnRow, prefHeight: 62);
+            UITheme.AddLayout(btnRow, prefHeight: 42);
             var bh = btnRow.gameObject.AddComponent<HorizontalLayoutGroup>();
-            bh.spacing = 14;
+            bh.spacing = 10;
             bh.childControlWidth = true;
             bh.childControlHeight = true;
             bh.childForceExpandWidth = true;
             bh.childForceExpandHeight = true;
 
-            _decoderOutputText = UITheme.CreateText(_decoderWorkArea, "DecOut", "Нажмите на подходящий декодер выше...", 19, UITheme.TextMuted);
-            UITheme.AddLayout(_decoderOutputText, prefHeight: 46);
+            _decoderOutputText = UITheme.CreateText(_decoderWorkArea, "DecOut", "> Select cipher algorithm above...", 14, UITheme.TextMuted, TextAlignmentOptions.MidlineLeft, FontStyles.Normal, monospace: true);
+            UITheme.AddLayout(_decoderOutputText, prefHeight: 30);
 
-            void AddAlgoBtn(KeyEncoding enc, string titleStr, Color col)
+            void AddAlgoBtn(KeyEncoding enc, string titleStr)
             {
                 string fId = activeFrag.Id;
-                UITheme.CreateButton(btnRow, "Algo_" + enc, titleStr, col, UITheme.TextDark, 18, () =>
+                UITheme.CreateButton(btnRow, "Algo_" + enc, titleStr, UITheme.HackerSteelBtn, Color.white, 15, () =>
                 {
                     bool ok = gm.TryDecodeFragment(fId, enc, out string decodedOut);
                     if (ok)
@@ -261,14 +327,14 @@ namespace Project.LinuxOS
                     else if (_decoderOutputText != null)
                     {
                         _decoderOutputText.color = UITheme.AccentRed;
-                        _decoderOutputText.text = $"Результат {enc}: «{decodedOut}» — не подходит! Попробуйте другой формат.";
+                        _decoderOutputText.text = $"> [{enc}] FAILED -> \"{decodedOut}\" — неверный формат.";
                     }
-                });
+                }, monospace: true);
             }
 
-            AddAlgoBtn(KeyEncoding.Base64, "Декодировать: BASE64", UITheme.AccentCyan);
-            AddAlgoBtn(KeyEncoding.Hex, "Декодировать: HEX (16-ричный)", UITheme.AccentAmber);
-            AddAlgoBtn(KeyEncoding.Rot13, "Декодировать: ROT13 (Цезарь)", UITheme.AccentViolet);
+            AddAlgoBtn(KeyEncoding.Base64, "DECODE BASE64");
+            AddAlgoBtn(KeyEncoding.Hex, "DECODE HEX");
+            AddAlgoBtn(KeyEncoding.Rot13, "DECODE ROT13");
         }
     }
 }

@@ -3,10 +3,6 @@ using UnityEngine;
 
 namespace Project.LinuxOS
 {
-    /// <summary>
-    /// Генератор аккуратных, чётких иконок рабочего стола, проводника и системного трея (без внешних ассетов).
-    /// Кэширует спрайты один раз на сессию.
-    /// </summary>
     public static class OSIconFactory
     {
         private static readonly Dictionary<string, Sprite> Cache = new Dictionary<string, Sprite>();
@@ -39,6 +35,7 @@ namespace Project.LinuxOS
         public static Sprite GetResizeGripIcon(Color tint) => GetOrCreate($"grip_{ColorUtility.ToHtmlStringRGBA(tint)}", 16, tex => DrawResizeGrip(tex, tint));
         public static Sprite GetCheckmarkIcon(Color tint) => GetOrCreate($"chk_{ColorUtility.ToHtmlStringRGBA(tint)}", 20, tex => DrawCheckmark(tex, tint));
         public static Sprite GetEyeIcon(Color tint) => GetOrCreate($"eye_{ColorUtility.ToHtmlStringRGBA(tint)}", 28, tex => DrawEye(tex, tint));
+        public static Sprite GetMarketItemIcon(string itemId) => GetOrCreate($"mkt_{itemId}", 64, tex => DrawMarketItem(tex, itemId));
 
         private static Sprite GetOrCreate(string key, int size, System.Action<Texture2D> draw)
         {
@@ -130,19 +127,15 @@ namespace Project.LinuxOS
             t.SetPixel(x, y, res);
         }
 
-        // --- Иконки рабочего стола ---
-
+  
         private static void DrawMyComputer(Texture2D t)
         {
-            // Монитор + подставка
-            FillRect(t, 6, 18, 52, 38, new Color(0.14f, 0.16f, 0.19f, 1f));
+                  FillRect(t, 6, 18, 52, 38, new Color(0.14f, 0.16f, 0.19f, 1f));
             StrokeRect(t, 6, 18, 52, 38, 2, new Color(0.68f, 0.72f, 0.78f, 1f));
             FillRect(t, 10, 22, 44, 30, new Color(0.18f, 0.30f, 0.42f, 1f));
-            // Диагональный блик на экране
-            FillRect(t, 12, 44, 24, 5, new Color(0.32f, 0.52f, 0.68f, 0.6f));
+                  FillRect(t, 12, 44, 24, 5, new Color(0.32f, 0.52f, 0.68f, 0.6f));
             FillRect(t, 12, 37, 14, 4, new Color(0.85f, 0.41f, 0.16f, 0.9f));
-            // Стойка и основание
-            FillRect(t, 27, 10, 10, 8, new Color(0.55f, 0.58f, 0.64f, 1f));
+                  FillRect(t, 27, 10, 10, 8, new Color(0.55f, 0.58f, 0.64f, 1f));
             FillRect(t, 18, 6, 28, 5, new Color(0.68f, 0.72f, 0.78f, 1f));
         }
 
@@ -153,36 +146,28 @@ namespace Project.LinuxOS
 
             if (hasItems)
             {
-                // Смятая бумага торчит сверху
-                DrawCircle(t, 26, 48, 7, new Color(0.92f, 0.92f, 0.88f, 1f));
+                          DrawCircle(t, 26, 48, 7, new Color(0.92f, 0.92f, 0.88f, 1f));
                 DrawCircle(t, 38, 47, 6, new Color(0.85f, 0.85f, 0.80f, 1f));
             }
 
-            // Корпус корзины
-            FillRect(t, 15, 8, 34, 38, dark);
+                  FillRect(t, 15, 8, 34, 38, dark);
             StrokeRect(t, 15, 8, 34, 38, 2, metal);
-            // Вертикальные рёбра
-            FillRect(t, 22, 13, 3, 28, metal);
+                  FillRect(t, 22, 13, 3, 28, metal);
             FillRect(t, 30, 13, 4, 28, metal);
             FillRect(t, 39, 13, 3, 28, metal);
-            // Крышка
-            FillRect(t, 11, 46, 42, 5, metal);
+                  FillRect(t, 11, 46, 42, 5, metal);
             FillRect(t, 25, 51, 14, 4, metal);
         }
 
         private static void DrawNotes(Texture2D t)
         {
-            // Белый блокнот с разлиновкой и карандашом (как на референсе!)
-            FillRect(t, 12, 8, 36, 46, new Color(0.95f, 0.96f, 0.97f, 1f));
+                  FillRect(t, 12, 8, 36, 46, new Color(0.95f, 0.96f, 0.97f, 1f));
             StrokeRect(t, 12, 8, 36, 46, 2, new Color(0.25f, 0.28f, 0.32f, 1f));
-            // Спираль сверху
-            for (int x = 16; x <= 42; x += 6)
+                  for (int x = 16; x <= 42; x += 6)
                 FillRect(t, x, 51, 3, 6, new Color(0.35f, 0.38f, 0.42f, 1f));
-            // Строки
-            for (int y = 16; y <= 44; y += 7)
+                  for (int y = 16; y <= 44; y += 7)
                 FillRect(t, 17, y, 24, 2, new Color(0.68f, 0.74f, 0.80f, 1f));
-            // Карандаш справа под углом
-            DrawLine(t, 36, 16, 54, 44, 5f, new Color(0.88f, 0.62f, 0.18f, 1f));
+                  DrawLine(t, 36, 16, 54, 44, 5f, new Color(0.88f, 0.62f, 0.18f, 1f));
             DrawLine(t, 34, 13, 37, 17, 3f, new Color(0.18f, 0.18f, 0.20f, 1f));
         }
 
@@ -241,15 +226,13 @@ namespace Project.LinuxOS
 
         private static void DrawMarketCrate(Texture2D t)
         {
-            // Картонная коробка как у Shadow Market на референсе
-            FillRect(t, 10, 10, 44, 36, new Color(0.68f, 0.52f, 0.36f, 1f));
+                  FillRect(t, 10, 10, 44, 36, new Color(0.68f, 0.52f, 0.36f, 1f));
             FillRect(t, 10, 38, 44, 10, new Color(0.78f, 0.62f, 0.44f, 1f));
             StrokeRect(t, 10, 10, 44, 38, 2, new Color(0.32f, 0.24f, 0.16f, 1f));
             FillRect(t, 28, 12, 8, 34, new Color(0.86f, 0.74f, 0.56f, 0.9f));
         }
 
-        // --- Иконки проводника ---
-
+  
         private static void DrawFolder(Texture2D t)
         {
             Color body = new Color(0.86f, 0.60f, 0.24f, 1f);
@@ -267,19 +250,16 @@ namespace Project.LinuxOS
                 FillRect(t, 15, y, 18, 2, new Color(0.48f, 0.52f, 0.58f, 1f));
         }
 
-        // --- Иконки трея и Wi-Fi ---
-
+  
         private static void DrawWifi(Texture2D t, int bars, Color tint)
         {
             Color dim = new Color(tint.r, tint.g, tint.b, 0.22f);
             float cx = t.width * 0.5f;
             float cy = 6f;
 
-            // Точка внизу
-            DrawCircle(t, cx, cy + 2f, 2.2f, bars > 0 ? tint : dim, true);
+                  DrawCircle(t, cx, cy + 2f, 2.2f, bars > 0 ? tint : dim, true);
 
-            // 3 дуги уровня сигнала
-            float[] radii = { 7f, 12f, 17f };
+                  float[] radii = { 7f, 12f, 17f };
             for (int i = 0; i < radii.Length; i++)
             {
                 Color c = bars >= (i + 2) ? tint : dim;
@@ -293,8 +273,7 @@ namespace Project.LinuxOS
                 }
             }
 
-            // Если нет сети (bars == 0), рисуем аккуратную косую черту
-            if (bars == 0)
+                  if (bars == 0)
             {
                 DrawLine(t, 6, 6, t.width - 6, t.height - 6, 2.2f, new Color(0.85f, 0.32f, 0.28f, 1f));
             }
@@ -302,8 +281,7 @@ namespace Project.LinuxOS
 
         private static void DrawLock(Texture2D t, Color tint)
         {
-            // Замочек для запароленной Wi-Fi сети
-            FillRect(t, 5, 3, 14, 10, tint);
+                  FillRect(t, 5, 3, 14, 10, tint);
             DrawCircle(t, 12, 14, 4.5f, tint, false, 2.2f);
             FillRect(t, 7, 10, 10, 4, tint);
         }
@@ -351,8 +329,7 @@ namespace Project.LinuxOS
 
         private static void DrawProxyShield(Texture2D t)
         {
-            // Щит прокси / VPN
-            Color body = new Color(0.16f, 0.22f, 0.28f, 1f);
+                  Color body = new Color(0.16f, 0.22f, 0.28f, 1f);
             Color rim = new Color(0.85f, 0.41f, 0.16f, 1f);
             FillRect(t, 14, 22, 36, 32, body);
             StrokeRect(t, 14, 22, 36, 32, 3, rim);
@@ -379,6 +356,58 @@ namespace Project.LinuxOS
         {
             DrawCircle(t, 14, 14, 9f, tint, false, 2f);
             DrawCircle(t, 14, 14, 3.5f, tint, true);
+        }
+
+        private static void DrawMarketItem(Texture2D t, string itemId)
+        {
+            Color green = new Color(0.24f, 0.80f, 0.34f, 1f);
+            Color orange = new Color(0.88f, 0.45f, 0.18f, 1f);
+            Color light = new Color(0.92f, 0.94f, 0.96f, 1f);
+            string id = (itemId ?? string.Empty).ToLowerInvariant();
+
+            if (id.Contains("dc") || id.Contains("data") || id.Contains("server"))
+            {
+                FillRect(t, 12, 12, 40, 40, new Color(0.16f, 0.18f, 0.21f, 1f));
+                StrokeRect(t, 12, 12, 40, 40, 2, light);
+                FillRect(t, 16, 40, 32, 7, new Color(0.24f, 0.27f, 0.31f, 1f));
+                FillRect(t, 16, 29, 32, 7, new Color(0.24f, 0.27f, 0.31f, 1f));
+                FillRect(t, 16, 18, 32, 7, new Color(0.24f, 0.27f, 0.31f, 1f));
+                FillRect(t, 19, 42, 4, 3, green);
+                FillRect(t, 19, 31, 4, 3, green);
+                FillRect(t, 19, 20, 4, 3, orange);
+            }
+            else if (id.Contains("printer") || id.Contains("3d"))
+            {
+                StrokeRect(t, 12, 12, 40, 40, 3, light);
+                FillRect(t, 16, 42, 32, 4, orange);
+                FillRect(t, 28, 30, 8, 12, green);
+                FillRect(t, 20, 16, 24, 10, new Color(0.75f, 0.80f, 0.85f, 1f));
+            }
+            else if (id.Contains("log") || id.Contains("trace") || id.Contains("wipe") || id.Contains("vpn"))
+            {
+                DrawCircle(t, 32, 34, 16f, green, false, 3f);
+                DrawCircle(t, 32, 34, 9f, green, false, 2.5f);
+                DrawCircle(t, 32, 34, 3.5f, light, true);
+                FillRect(t, 20, 10, 24, 10, light);
+                FillRect(t, 26, 12, 12, 6, new Color(0.22f, 0.24f, 0.28f, 1f));
+            }
+            else if (id.Contains("coffee") || id.Contains("energy") || id.Contains("drink"))
+            {
+                FillRect(t, 18, 12, 24, 32, light);
+                StrokeRect(t, 18, 12, 24, 32, 2, orange);
+                FillRect(t, 22, 22, 16, 10, green);
+                StrokeRect(t, 42, 20, 8, 14, 2, light);
+                DrawLine(t, 24, 48, 24, 54, 2f, orange);
+                DrawLine(t, 32, 48, 32, 55, 2f, orange);
+            }
+            else
+            {
+                FillRect(t, 14, 14, 36, 36, new Color(0.18f, 0.20f, 0.24f, 1f));
+                StrokeRect(t, 14, 14, 36, 36, 2, orange);
+                DrawLine(t, 22, 38, 30, 32, 2.5f, green);
+                DrawLine(t, 30, 32, 22, 26, 2.5f, green);
+                FillRect(t, 33, 25, 11, 3, light);
+            }
         }
     }
 }

@@ -7,13 +7,6 @@ using UnityEngine.Rendering.Universal;
 
 namespace UltraLoFiPipeline
 {
-    /// <summary>
-    /// Modular, portable URP ScriptableRendererFeature implementing the Ultra Lo-Fi Realistic Render Pipeline:
-    /// - Single-Pass Hardware DXR Ray Tracing (RTR 2-Bounce Reflections, RTGI, RTAO, Ray-Traced SSS Thickness, Shadows & Volumetrics)
-    ///   with automatic fallback to screen-space passes if Hardware Ray Tracing is disabled or unsupported
-    /// - Low-resolution RenderTexture virtual framebuffer rendering & parameterized fullscreen stretch
-    /// - Multi-mip Dual-Kawase HDR Bloom, Spectral Chromatic Aberration, Bokeh DOF, AgX/ACES Tone Mapping, and Bayer Dithering
-    /// </summary>
     [DisallowMultipleRendererFeature("Ultra Lo-Fi Realistic Pipeline")]
     public class UltraRenderPipelineFeature : ScriptableRendererFeature
     {
@@ -37,20 +30,48 @@ namespace UltraLoFiPipeline
         private RTHandle m_PersistentLowResHandle;
         private int m_LastExportFrame = -1;
 
-        /// <summary>
-        /// Live low-resolution RenderTexture produced each frame before stretching to the full screen.
-        /// </summary>
         public static RenderTexture CurrentLowResRenderTexture { get; private set; }
-
-        /// <summary>
-        /// Current active low-resolution dimensions (Width x Height).
-        /// </summary>
         public static Vector2Int CurrentLowResDimensions { get; private set; }
-
-        /// <summary>
-        /// True when Hardware DXR Ray Tracing is active this frame.
-        /// </summary>
         public static bool IsHardwareRayTracingActive { get; private set; }
+
+        private static float s_ComputerFocusBlend;
+
+        public static float ComputerFocusBlend
+        {
+            get => s_ComputerFocusBlend;
+            set => s_ComputerFocusBlend = Mathf.Clamp01(value);
+        }
+
+        public static bool SuppressLowResOverride
+        {
+            get => s_ComputerFocusBlend >= 0.99f;
+            set => s_ComputerFocusBlend = value ? 1f : 0f;
+        }
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStaticOverrides()
+        {
+            s_ComputerFocusBlend = 0f;
+            CurrentLowResRenderTexture = null;
+            CurrentLowResDimensions = Vector2Int.zero;
+            IsHardwareRayTracingActive = false;
+        }
+
+        public static Vector2Int ComputeBlendedLowResolution(UltraPipelineProfile p, int fullW, int fullH, float focusBlend)
+        {
+            if (p == null || !p.enableLowResRendering || focusBlend >= 0.99f)
+                return new Vector2Int(fullW, fullH);
+
+            Vector2Int baseLow = p.ComputeLowResolution(fullW, fullH);
+            if (focusBlend <= 0.001f)
+                return baseLow;
+
+            int w = Mathf.RoundToInt(Mathf.Lerp(baseLow.x, fullW, focusBlend));
+            int h = Mathf.RoundToInt(Mathf.Lerp(baseLow.y, fullH, focusBlend));
+            w = Mathf.Clamp((w / 2) * 2, 32, fullW);
+            h = Mathf.Clamp((h / 2) * 2, 32, fullH);
+            return new Vector2Int(w, h);
+        }
 
         public override void Create()
         {
@@ -130,8 +151,7 @@ namespace UltraLoFiPipeline
                     return;
             }
 
-            // Guard against missing/uncompiled shaders so the camera never turns solid magenta
-            if (m_LightingShader == null || !m_LightingShader.isSupported || m_LightingMaterial.passCount < 6 ||
+                  if (m_LightingShader == null || !m_LightingShader.isSupported || m_LightingMaterial.passCount < 6 ||
                 m_PostShader == null || !m_PostShader.isSupported || m_PostMaterial.passCount < 6)
             {
                 return;
@@ -144,7 +164,8 @@ namespace UltraLoFiPipeline
 
             int fullW = Mathf.Max(64, renderingData.cameraData.camera.pixelWidth);
             int fullH = Mathf.Max(64, renderingData.cameraData.camera.pixelHeight);
-            Vector2Int lowResSize = activeProfile.ComputeLowResolution(fullW, fullH);
+            float focusBlend = camType == CameraType.Game ? s_ComputerFocusBlend : 0f;
+            Vector2Int lowResSize = ComputeBlendedLowResolution(activeProfile, fullW, fullH, focusBlend);
             CurrentLowResDimensions = lowResSize;
 
             RTHandle exportHandle = null;
@@ -216,10 +237,8 @@ namespace UltraLoFiPipeline
             CurrentLowResRenderTexture = null;
         }
 
-        // ==================================================================
-        // RenderGraph Execution Pass (URP 17 / Unity 6+)
-        // ==================================================================
-        private sealed class UltraRenderPipelinePass : ScriptableRenderPass
+          // RenderGraph Execution Pass (URP 17 / Unity 6+)
+          private sealed class UltraRenderPipelinePass : ScriptableRenderPass
         {
             private UltraPipelineProfile m_Profile;
             private Material m_LightingMat;
@@ -376,22 +395,41 @@ namespace UltraLoFiPipeline
                 int fullW = Mathf.Max(64, cameraData.camera.pixelWidth);
                 int fullH = Mathf.Max(64, cameraData.camera.pixelHeight);
 
-                Vector2Int lowResSize = m_Profile.ComputeLowResolution(fullW, fullH);
+                float focusBlend = cameraData.cameraType == CameraType.Game ? s_ComputerFocusBlend : 0f;
+                bool effectiveLowRes = m_Profile.enableLowResRendering && focusBlend < 0.99f;
+
+                Vector2Int baseLowRes = m_Profile.ComputeLowResolution(fullW, fullH);
                 if (vol != null && vol.enableLowResOverride.overrideState && vol.enableLowResOverride.value)
                 {
                     if (vol.targetVerticalHeight.overrideState)
                     {
                         int h = Mathf.Clamp(vol.targetVerticalHeight.value, 32, fullH);
                         int w = Mathf.Max(32, Mathf.RoundToInt(h * ((float)fullW / fullH)));
-                        lowResSize = new Vector2Int((w / 2) * 2, (h / 2) * 2);
+                        baseLowRes = new Vector2Int((w / 2) * 2, (h / 2) * 2);
                     }
                     else if (vol.downscaleFactor.overrideState)
                     {
                         float f = Mathf.Max(1.0f, vol.downscaleFactor.value);
                         int w = Mathf.Max(32, Mathf.RoundToInt(fullW / f));
                         int h = Mathf.Max(32, Mathf.RoundToInt(fullH / f));
-                        lowResSize = new Vector2Int((w / 2) * 2, (h / 2) * 2);
+                        baseLowRes = new Vector2Int((w / 2) * 2, (h / 2) * 2);
                     }
+                }
+
+                Vector2Int lowResSize;
+                if (!effectiveLowRes)
+                {
+                    lowResSize = new Vector2Int(fullW, fullH);
+                }
+                else if (focusBlend > 0.001f)
+                {
+                    int w = Mathf.RoundToInt(Mathf.Lerp(baseLowRes.x, fullW, focusBlend));
+                    int h = Mathf.RoundToInt(Mathf.Lerp(baseLowRes.y, fullH, focusBlend));
+                    lowResSize = new Vector2Int(Mathf.Clamp((w / 2) * 2, 32, fullW), Mathf.Clamp((h / 2) * 2, 32, fullH));
+                }
+                else
+                {
+                    lowResSize = baseLowRes;
                 }
 
                 int lowW = lowResSize.x;
@@ -401,7 +439,7 @@ namespace UltraLoFiPipeline
                                          resourcesData.cameraDepthTexture.IsValid() &&
                                          resourcesData.cameraNormalsTexture.IsValid();
 
-                UpdateMaterialUniforms(cameraData.camera, m_Profile, vol, lowW, lowH, fullW, fullH, executeHardwareRT);
+                UpdateMaterialUniforms(cameraData.camera, m_Profile, vol, lowW, lowH, fullW, fullH, executeHardwareRT, focusBlend, effectiveLowRes);
 
                 TextureDesc cameraColorDesc = renderGraph.GetTextureDesc(resourcesData.cameraColor);
 
@@ -414,8 +452,7 @@ namespace UltraLoFiPipeline
                 lowResDesc.msaaSamples = MSAASamples.None;
                 lowResDesc.enableRandomWrite = executeHardwareRT;
 
-                // 1. Capture scene color into the low-resolution HDR RenderTexture
-                lowResDesc.name = "_UltraLowResSceneColor";
+                          lowResDesc.name = "_UltraLowResSceneColor";
                 TextureHandle lowResSceneColor = renderGraph.CreateTexture(lowResDesc);
                 RecordSimpleCopyPass(renderGraph, "Ultra Capture Low-Res Color", resourcesData.cameraColor, lowResSceneColor);
 
@@ -433,10 +470,7 @@ namespace UltraLoFiPipeline
 
                 if (executeHardwareRT)
                 {
-                    // ==============================================================
-                    // SINGLE-PASS HARDWARE DXR RAY TRACING (RTAO + RTGI + 2-Bounce RTR + SSS Thickness + Shadows + Volumetrics)
-                    // ==============================================================
-                    RecordHardwareRayTracingPass(
+                                                              RecordHardwareRayTracingPass(
                         renderGraph,
                         cameraData.camera,
                         m_Profile,
@@ -469,10 +503,7 @@ namespace UltraLoFiPipeline
                 }
                 else
                 {
-                    // ==============================================================
-                    // FALLBACK SCREEN-SPACE LIGHTING PASSES
-                    // ==============================================================
-                    lowResDesc.enableRandomWrite = false;
+                                                              lowResDesc.enableRandomWrite = false;
 
                     if (m_Profile.enableAO)
                     {
@@ -534,16 +565,14 @@ namespace UltraLoFiPipeline
                     }
                 }
 
-                // 7. Pass 5: Physical HDR Lighting Composite
-                lowResDesc.enableRandomWrite = false;
+                          lowResDesc.enableRandomWrite = false;
                 lowResDesc.name = "_UltraLowResCompositedHDR";
                 TextureHandle compositedHDR = renderGraph.CreateTexture(lowResDesc);
                 RecordLightingPass(renderGraph, "Ultra HDR Lighting Composite", m_LightingMat, 5,
                     resourcesData, lowResSceneColor, giCurrent, aoTexture,
                     sssTexture, ssrVolTexture, compositedHDR, Vector4.zero);
 
-                // 8. Multi-Mip Dual-Kawase HDR Bloom Pyramid (in low-res space)
-                float effectiveBloomIntensity = (vol != null && vol.bloomIntensity.overrideState) ? vol.bloomIntensity.value : m_Profile.bloomIntensity;
+                          float effectiveBloomIntensity = (vol != null && vol.bloomIntensity.overrideState) ? vol.bloomIntensity.value : m_Profile.bloomIntensity;
                 TextureHandle finalBloomTex = compositedHDR;
 
                 if (m_Profile.enableBloom && effectiveBloomIntensity > 0.001f && m_Profile.debugView == PipelineDebugView.FinalOutput)
@@ -599,22 +628,19 @@ namespace UltraLoFiPipeline
                     finalBloomTex = currentUpsample;
                 }
 
-                // 9. Low-Res Uber Post-Processing (Chromatic Aberration, DOF, Edge Aliasing Sharpen, AgX/ACES, Bayer Dithering)
-                lowResDesc.name = "_UltraLowResFinalPost";
+                          lowResDesc.name = "_UltraLowResFinalPost";
                 TextureHandle lowResFinalPost = renderGraph.CreateTexture(lowResDesc);
                 RecordPostPass(renderGraph, "Ultra Low-Res Uber PostProcess", m_PostMat, 3,
                     resourcesData, compositedHDR, finalBloomTex, TextureHandle.nullHandle,
                     lowResFinalPost, new Vector4(lowW, lowH, 1.0f / lowW, 1.0f / lowH), useDepth: true);
 
-                // 10. Optional export to persistent low-res RenderTexture asset/instance for inspection
-                if (m_ExportLowResHandle != null && m_ExportLowResHandle.rt != null)
+                          if (m_ExportLowResHandle != null && m_ExportLowResHandle.rt != null)
                 {
                     TextureHandle importedPersistentLowRes = renderGraph.ImportTexture(m_ExportLowResHandle);
                     RecordSimpleCopyPass(renderGraph, "Ultra Export Low-Res RenderTexture", lowResFinalPost, importedPersistentLowRes);
                 }
 
-                // 11. Final Fullscreen Stretch / Upscale Pass (Stretches low-res texture across full screen target)
-                RecordPostPass(renderGraph, "Ultra Fullscreen Stretch Upscale", m_PostMat, 4,
+                          RecordPostPass(renderGraph, "Ultra Fullscreen Stretch Upscale", m_PostMat, 4,
                     resourcesData, TextureHandle.nullHandle, TextureHandle.nullHandle, lowResFinalPost,
                     resourcesData.activeColorTexture, new Vector4(fullW, fullH, 1.0f / fullW, 1.0f / fullH), useDepth: false);
             }
@@ -705,7 +731,7 @@ namespace UltraLoFiPipeline
                         }
                         else
                         {
-                            var allLights = UnityEngine.Object.FindObjectsByType<Light>(FindObjectsSortMode.None);
+                            var allLights = UnityEngine.Object.FindObjectsByType<Light>();
                             for (int i = 0; i < allLights.Length; i++)
                             {
                                 if (allLights[i] != null && allLights[i].isActiveAndEnabled && allLights[i].type == LightType.Directional)
@@ -781,7 +807,7 @@ namespace UltraLoFiPipeline
                 }
             }
 
-            private void UpdateMaterialUniforms(Camera cam, UltraPipelineProfile p, UltraPipelineVolumeComponent vol, int lowW, int lowH, int fullW, int fullH, bool isHardwareRTActive)
+            private void UpdateMaterialUniforms(Camera cam, UltraPipelineProfile p, UltraPipelineVolumeComponent vol, int lowW, int lowH, int fullW, int fullH, bool isHardwareRTActive, float focusBlend, bool effectiveLowRes)
             {
                 Transform camTr = cam.transform;
                 Vector3 camPos = camTr.position;
@@ -852,16 +878,20 @@ namespace UltraLoFiPipeline
                 m_PostMat.SetVector(s_UltraLowResSizeId, lowResVec);
                 m_PostMat.SetVector(s_UltraFullScreenSizeId, fullResVec);
 
-                float activeBloomInt = p.enableBloom ? bloomIntensity : 0.0f;
+                float roomFactor = 1.0f - focusBlend;
+                float activeBloomInt = p.enableBloom ? bloomIntensity * roomFactor : 0.0f;
                 m_PostMat.SetVector(s_UltraBloomParamsId, new Vector4(bloomThreshold, p.bloomSoftKnee, activeBloomInt, p.bloomScatter));
                 m_PostMat.SetVector(s_UltraBloomTintId, new Vector4(p.bloomTint.r, p.bloomTint.g, p.bloomTint.b, p.bloomAnamorphicRatio));
 
-                m_PostMat.SetVector(s_UltraCAParamsId, new Vector4(p.enableChromaticAberration ? 1.0f : 0.0f, caIntensity, p.chromaticAberrationRadialPower, p.chromaticAberrationSamples));
+                float effectiveCA = (p.enableChromaticAberration && effectiveLowRes) ? caIntensity * roomFactor : 0.0f;
+                m_PostMat.SetVector(s_UltraCAParamsId, new Vector4(effectiveCA > 0.0001f ? 1.0f : 0.0f, effectiveCA, p.chromaticAberrationRadialPower, p.chromaticAberrationSamples));
                 m_PostMat.SetVector(s_UltraDOFParamsId, new Vector4(p.enableDepthOfField ? 1.0f : 0.0f, p.dofFocusDistance, p.dofFocusRange, p.dofBokehRadius));
 
-                m_PostMat.SetVector(s_UltraVignetteParamsId, new Vector4(p.enableVignette ? 1.0f : 0.0f, vignetteIntensity, p.vignetteSmoothness, p.lensDistortion));
+                float effectiveVignette = vignetteIntensity * Mathf.Lerp(1.0f, 0.2f, focusBlend);
+                m_PostMat.SetVector(s_UltraVignetteParamsId, new Vector4(p.enableVignette ? 1.0f : 0.0f, effectiveVignette, p.vignetteSmoothness, p.lensDistortion * roomFactor));
                 m_PostMat.SetColor(s_UltraVignetteColorId, p.vignetteColor);
-                m_PostMat.SetVector(s_UltraGrainParamsId, new Vector4(p.enableFilmGrain ? 1.0f : 0.0f, grainIntensity, p.filmGrainResponse, (Time.frameCount % 256) * 0.1f));
+                float effectiveGrain = (p.enableFilmGrain && effectiveLowRes) ? grainIntensity * roomFactor : 0.0f;
+                m_PostMat.SetVector(s_UltraGrainParamsId, new Vector4(effectiveGrain > 0.0001f ? 1.0f : 0.0f, effectiveGrain, p.filmGrainResponse, 0.0f));
 
                 float linearExposure = Mathf.Pow(2.0f, exposureEV);
                 m_PostMat.SetVector(s_UltraGradingParams1Id, new Vector4((int)p.toneMapping, linearExposure, contrast, saturation));
@@ -870,11 +900,13 @@ namespace UltraLoFiPipeline
                 m_PostMat.SetColor(s_UltraMidtonesTintId, p.midtonesTint);
                 m_PostMat.SetColor(s_UltraHighlightsTintId, p.highlightsTint);
 
-                int ditherModeInt = (p.enableLowResRendering && p.enableDithering) ? (int)p.ditherMode : 0;
-                float effectiveEdgeSharpen = p.enableLowResRendering ? edgeSharpen : 0.0f;
-                int effectiveColorSteps = p.enableLowResRendering ? colorSteps : 256;
-                m_PostMat.SetVector(s_UltraAliasingParamsId, new Vector4(effectiveEdgeSharpen, ditherModeInt, ditherStrength, effectiveColorSteps));
-                m_PostMat.SetVector(s_UltraUpscaleParamsId, new Vector4((int)p.upscaleFilter, (int)p.aspectRatioMode, p.pixelGridOverlay, p.enableLowResRendering ? 1.0f : 0.0f));
+                int ditherModeInt = (effectiveLowRes && p.enableDithering) ? (int)p.ditherMode : 0;
+                float effectiveEdgeSharpen = effectiveLowRes ? edgeSharpen * roomFactor : 0.0f;
+                int effectiveColorSteps = effectiveLowRes ? colorSteps : 256;
+                float effectiveDitherStrength = effectiveLowRes ? ditherStrength * roomFactor : 0.0f;
+                float effectivePixelGrid = effectiveLowRes ? p.pixelGridOverlay * roomFactor : 0.0f;
+                m_PostMat.SetVector(s_UltraAliasingParamsId, new Vector4(effectiveEdgeSharpen, ditherModeInt, effectiveDitherStrength, effectiveColorSteps));
+                m_PostMat.SetVector(s_UltraUpscaleParamsId, new Vector4((int)p.upscaleFilter, (int)p.aspectRatioMode, effectivePixelGrid, effectiveLowRes ? 1.0f : 0.0f));
             }
 
             private void RecordSimpleCopyPass(RenderGraph renderGraph, string passName, TextureHandle source, TextureHandle destination)

@@ -2,17 +2,17 @@ using UnityEngine;
 
 public class CameraFollow : MonoBehaviour
 {
-    [Header("Цель")]
+    [Header("Target")]
     [SerializeField] private GameObject target;
 
-    [Header("Настройки дистанции")]
-    [SerializeField] private float distance = 18f; // Расстояние от камеры до игрока
-    [SerializeField] private float heightOffset = 1f; // Смещение точки фокуса вверх (например, на уровень груди, а не ног)
+    [Header("Distance")]
+    [SerializeField] private float distance = 18f;
+    [SerializeField] private float heightOffset = 1f;
 
-    [Header("Плавность")]
+    [Header("Smoothing")]
     [SerializeField] private float smoothSpeed = 10f;
 
-    [Header("Выравнивание горизонта")]
+    [Header("Horizon Alignment")]
     [SerializeField] private bool autoLevelHorizon = true;
 
     private bool _followEnabled = true;
@@ -72,13 +72,10 @@ public class CameraFollow : MonoBehaviour
     {
         if (!_followEnabled || target == null) return;
 
-        // Точка на персонаже, в которую смотрит центр камеры
-        Vector3 focusPoint = target.transform.position + Vector3.up * heightOffset;
+          Vector3 focusPoint = target.transform.position + Vector3.up * heightOffset;
 
-        // Вычисляем позицию камеры: отступаем от точки фокуса строго назад по направлению взгляда камеры
-        Vector3 desiredPosition = focusPoint - transform.forward * distance;
+          Vector3 desiredPosition = focusPoint - transform.forward * distance;
 
-        // Плавно перемещаем камеру
-        transform.position = Vector3.Lerp(transform.position, desiredPosition, smoothSpeed * Time.deltaTime);
+          transform.position = Vector3.Lerp(transform.position, desiredPosition, smoothSpeed * Time.deltaTime);
     }
 }

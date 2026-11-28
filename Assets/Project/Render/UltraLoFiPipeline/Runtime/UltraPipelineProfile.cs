@@ -54,10 +54,6 @@ namespace UltraLoFiPipeline
         LinearDepth = 8
     }
 
-    /// <summary>
-    /// Portable, fully parameterized configuration profile for the Ultra Lo-Fi Realistic Render Pipeline.
-    /// Can be shared across scenes and exported to any Unity project.
-    /// </summary>
     [CreateAssetMenu(fileName = "UltraPipelineProfile", menuName = "Rendering/Ultra Lo-Fi Pipeline/Pipeline Profile", order = 100)]
     public class UltraPipelineProfile : ScriptableObject
     {
@@ -450,10 +446,7 @@ namespace UltraLoFiPipeline
         [Tooltip("Inspect individual lighting and buffer passes in real time.")]
         public PipelineDebugView debugView = PipelineDebugView.FinalOutput;
 
-        /// <summary>
-        /// Computes the target low-resolution RenderTexture dimensions for a given full-screen viewport size.
-        /// </summary>
-        public Vector2Int ComputeLowResolution(int screenWidth, int screenHeight)
+              public Vector2Int ComputeLowResolution(int screenWidth, int screenHeight)
         {
             screenWidth = Mathf.Max(16, screenWidth);
             screenHeight = Mathf.Max(16, screenHeight);

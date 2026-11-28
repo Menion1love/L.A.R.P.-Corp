@@ -9,10 +9,6 @@ using UnityEngine.SceneManagement;
 
 namespace UltraLoFiPipeline.Editor
 {
-    /// <summary>
-    /// One-click pipeline installer and showcase demo scene builder for the Ultra Lo-Fi Realistic Render Pipeline.
-    /// Uses a single unified UltraPipelineProfile asset for all settings.
-    /// </summary>
     public static class UltraPipelineSetupAndDemoBuilder
     {
         private static string RootFolder => GetPipelineRootFolder();
@@ -163,22 +159,18 @@ namespace UltraLoFiPipeline.Editor
                 new Color(0.35f, 0.9f, 1.0f), metallic: 0.0f, smoothness: 0.9f,
                 emissionColor: new Color(0.75f, 2.9f, 4.5f));
 
-            // --------------------------------------------------------------
-            // Construct Scene Hierarchy
-            // --------------------------------------------------------------
-            GameObject envRoot = new GameObject("Environment_Architecture");
+                  // Construct Scene Hierarchy
+                  GameObject envRoot = new GameObject("Environment_Architecture");
             GameObject heroRoot = new GameObject("Showcase_SSS_And_PBR_Artifacts");
             GameObject lightsRoot = new GameObject("Lighting");
 
-            // 1. Reflective Obsidian Courtyard Floor & Stepped Platform
-            CreatePrimitive("Courtyard_Floor", PrimitiveType.Cube, envRoot.transform,
+                  CreatePrimitive("Courtyard_Floor", PrimitiveType.Cube, envRoot.transform,
                 new Vector3(0f, -0.25f, 6f), new Vector3(22f, 0.5f, 24f), Quaternion.identity, matFloorObsidian);
 
             CreatePrimitive("Center_Sanctuary_Dais", PrimitiveType.Cube, envRoot.transform,
                 new Vector3(0f, 0.12f, 6.2f), new Vector3(8.5f, 0.24f, 6.5f), Quaternion.identity, matStonePillar);
 
-            // 2. Smooth RTGI Color-Bounce Side Walls (Crimson Left, Cobalt Teal Right)
-            CreatePrimitive("Wall_Left_CrimsonBounce", PrimitiveType.Cube, envRoot.transform,
+                  CreatePrimitive("Wall_Left_CrimsonBounce", PrimitiveType.Cube, envRoot.transform,
                 new Vector3(-7.5f, 3.5f, 6f), new Vector3(0.6f, 7.0f, 18f), Quaternion.identity, matBounceWallRed);
 
             CreatePrimitive("Wall_Right_CobaltBounce", PrimitiveType.Cube, envRoot.transform,
@@ -193,8 +185,7 @@ namespace UltraLoFiPipeline.Editor
             CreatePrimitive("BackArchitrave_TopBeam", PrimitiveType.Cube, envRoot.transform,
                 new Vector3(0f, 6.8f, 14.5f), new Vector3(16f, 0.9f, 1.5f), Quaternion.identity, matStonePillar);
 
-            // 3. Flanked Courtyard Pillars (Open Sky Ceiling for Clean, Unobstructed Sphere Reflections)
-            float[] pillarZ = { 2.8f, 6.2f, 9.8f };
+                  float[] pillarZ = { 2.8f, 6.2f, 9.8f };
             for (int i = 0; i < pillarZ.Length; i++)
             {
                 float z = pillarZ[i];
@@ -202,8 +193,7 @@ namespace UltraLoFiPipeline.Editor
                 CreatePillarAssembly($"Pillar_Right_{i}", envRoot.transform, new Vector3(4.6f, 0f, z), matStonePillar);
             }
 
-            // 4. Three Hero Subsurface Scattering (SSS) & Translucency Pedestals (Positioned close to spheres for rich reflections)
-            CreatePedestal("Pedestal_Center_AmberSSS", heroRoot.transform, new Vector3(0f, 0.24f, 4.85f), matStonePillar);
+                  CreatePedestal("Pedestal_Center_AmberSSS", heroRoot.transform, new Vector3(0f, 0.24f, 4.85f), matStonePillar);
             CreateMeshObject("Artifact_Center_AmberWax_SSS", torusKnotMesh, heroRoot.transform,
                 new Vector3(0f, 2.20f, 4.85f), new Vector3(0.96f, 0.96f, 0.96f), Quaternion.Euler(15f, 30f, 0f), matWaxAmberSSS);
 
@@ -215,8 +205,7 @@ namespace UltraLoFiPipeline.Editor
             CreateMeshObject("Artifact_Right_RoseMarble_SSS", torusKnotMesh, heroRoot.transform,
                 new Vector3(2.30f, 2.12f, 5.45f), new Vector3(0.85f, 0.85f, 0.85f), Quaternion.Euler(25f, 55f, 0f), matRoseMarbleSSS);
 
-            // 5. Foreground PBR & Hardware Ray-Traced Reflection Calibration Spheres (High-Poly Smooth Analytic Normals)
-            Material[] pbrRowMats = { matGold, matChrome, matWaxAmberSSS, matJadeSSS, matCopper };
+                  Material[] pbrRowMats = { matGold, matChrome, matWaxAmberSSS, matJadeSSS, matCopper };
             string[] pbrNames = { "Sphere_24KGold", "Sphere_MirrorChrome", "Sphere_SubsurfaceWax", "Sphere_SubsurfaceJade", "Sphere_ClearcoatCopper" };
             for (int i = 0; i < pbrRowMats.Length; i++)
             {
@@ -229,16 +218,14 @@ namespace UltraLoFiPipeline.Editor
                     new Vector3(x, 0.26f, 3.25f), new Vector3(0.92f, 0.06f, 0.92f), Quaternion.identity, matStonePillar);
             }
 
-            // 6. Emissive Light Obelisks
-            CreatePrimitive("Emissive_Obelisk_LeftAmber", PrimitiveType.Cube, heroRoot.transform,
+                  CreatePrimitive("Emissive_Obelisk_LeftAmber", PrimitiveType.Cube, heroRoot.transform,
                 new Vector3(-6.85f, 2.2f, 4.6f), new Vector3(0.24f, 3.4f, 0.55f), Quaternion.identity, matEmissiveAmber);
             CreatePrimitive("Emissive_Obelisk_RightCyan", PrimitiveType.Cube, heroRoot.transform,
                 new Vector3(6.85f, 2.2f, 4.6f), new Vector3(0.24f, 3.4f, 0.55f), Quaternion.identity, matEmissiveCyan);
             CreateMeshObject("Emissive_ArchBeacon_Center", highPolySphereMesh, heroRoot.transform,
                 new Vector3(0f, 3.85f, 8.8f), new Vector3(0.65f, 0.65f, 0.65f), Quaternion.identity, matEmissiveAmber);
 
-            // 7. Lighting Setup
-            GameObject sunGO = new GameObject("Directional_Sun_MainLight");
+                  GameObject sunGO = new GameObject("Directional_Sun_MainLight");
             sunGO.transform.SetParent(lightsRoot.transform);
             sunGO.transform.rotation = Quaternion.Euler(34f, -158f, 0f);
             Light sunLight = sunGO.AddComponent<Light>();
@@ -266,8 +253,7 @@ namespace UltraLoFiPipeline.Editor
             CreatePointLight("Light_AlcoveBounce_RightCyan", lightsRoot.transform,
                 new Vector3(5.8f, 2.4f, 4.8f), new Color(0.25f, 0.80f, 1.0f), intensity: 4.5f, range: 8.5f, shadows: false);
 
-            // 8. Main Camera with UltraLowResPipelineManager pointing to the single UltraPipelineProfile
-            GameObject camGO = new GameObject("Main Camera");
+                  GameObject camGO = new GameObject("Main Camera");
             camGO.tag = "MainCamera";
             camGO.transform.position = new Vector3(0f, 2.15f, -1.35f);
             camGO.transform.rotation = Quaternion.Euler(7.5f, 0f, 0f);
@@ -473,7 +459,7 @@ namespace UltraLoFiPipeline.Editor
         {
             Camera mainCam = Camera.main;
             if (mainCam == null)
-                mainCam = Object.FindFirstObjectByType<Camera>();
+                mainCam = Object.FindAnyObjectByType<Camera>();
 
             if (mainCam != null)
             {

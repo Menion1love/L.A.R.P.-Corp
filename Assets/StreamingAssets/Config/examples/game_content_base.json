@@ -1,0 +1,403 @@
+{
+  "SchemaVersion": "1.0",
+  "ConfigName": "L.A.R.P. Corp — Base Config (3 Servers)",
+  "Balance": {
+    "StartingMoney": 150,
+    "BaseClerkSalary": 100,
+    "RentAndBills": 60,
+    "OversleepFatigueThreshold": 80,
+    "OversleepPenalty": 70,
+    "BankruptcyThreshold": -150,
+    "TraceGameOverThreshold": 100,
+    "MaxDataCenterLevel": 3
+  },
+  "Servers": [
+    {
+      "Id": "srv_eye_01",
+      "DisplayName": "SRV-EYE-01 — Архив «Проект ОКО»",
+      "IpAddress": "10.42.8.14",
+      "Description": "Закрытый сервер отдела мониторинга L.A.R.P. Corp. Случайно упомянут в служебной рассылке.",
+      "RequiredKey": "LARP-7419-ROOT",
+      "Difficulty": 1,
+      "FatigueCost": 45,
+      "BaseParseSeconds": 12.0,
+      "UnlockDay": 1,
+      "EvidenceTitle": "Архив #01: Массовая слежка «Проект ОКО»",
+      "EvidenceSummary": "Логи подтверждают: руководство L.A.R.P. Corp. нелегально собирает данные с домашних роутеров 400 000 граждан и продаёт профили третьим лицам."
+    },
+    {
+      "Id": "srv_fin_02",
+      "DisplayName": "SRV-FIN-02 — Чёрная касса СБ",
+      "IpAddress": "10.42.19.88",
+      "Description": "Дополнительный сервер финансового аудита. Повышенный уровень защиты — для рискованного 2-го взлома за ночь.",
+      "RequiredKey": "CORP-9021-SYNC",
+      "Difficulty": 2,
+      "FatigueCost": 45,
+      "BaseParseSeconds": 16.0,
+      "UnlockDay": 1,
+      "EvidenceTitle": "Архив #02: Подкуп инспекторов и откаты СБ",
+      "EvidenceSummary": "Платёжные ведомости с подписями топ-менеджмента: $2.4M переведено на офшоры для закрытия государственной проверки."
+    },
+    {
+      "Id": "srv_dir_03",
+      "DisplayName": "SRV-DIR-03 — Совет директоров: «Омега»",
+      "IpAddress": "10.42.99.201",
+      "Description": "Защищённый узел руководства (доступен со 2-го дня).",
+      "RequiredKey": "OMEGA-512-NODE",
+      "Difficulty": 3,
+      "FatigueCost": 50,
+      "BaseParseSeconds": 20.0,
+      "UnlockDay": 2,
+      "EvidenceTitle": "Архив #03: Протокол «Омега» — Ликвидация свидетелей",
+      "EvidenceSummary": "Внутреннее распоряжение совета директоров о блокировке счетов и фабрикации дел против бывших аналитиков компании."
+    }
+  ],
+  "Fragments": [
+    {
+      "Id": "frag_eye_1",
+      "TargetServerId": "srv_eye_01",
+      "SlotIndex": 1,
+      "RawValue": "LARP",
+      "DecodedValue": "LARP",
+      "EncodingName": "Plain",
+      "SourceUrl": "intranet.larp.corp/eye-monitor",
+      "Hint": "Скрытый интерактивный блок на странице мониторинга."
+    },
+    {
+      "Id": "frag_eye_2",
+      "TargetServerId": "srv_eye_01",
+      "SlotIndex": 2,
+      "RawValue": "NzQxOQ==",
+      "DecodedValue": "7419",
+      "EncodingName": "Base64",
+      "SourceUrl": "intranet.larp.corp/dev-notes",
+      "Hint": "HTML-комментарий в исходном коде (Base64)."
+    },
+    {
+      "Id": "frag_eye_3",
+      "TargetServerId": "srv_eye_01",
+      "SlotIndex": 3,
+      "RawValue": "524F4F54",
+      "DecodedValue": "ROOT",
+      "EncodingName": "Hex",
+      "SourceUrl": "intranet.larp.corp/server-status",
+      "Hint": "Метаданные в исходном коде статуса шлюза (HEX)."
+    },
+    {
+      "Id": "frag_fin_1",
+      "TargetServerId": "srv_fin_02",
+      "SlotIndex": 1,
+      "RawValue": "CORP",
+      "DecodedValue": "CORP",
+      "EncodingName": "Plain",
+      "SourceUrl": "intranet.larp.corp/fin-audit",
+      "Hint": "Скрытая заметка бухгалтера на странице отчёта."
+    },
+    {
+      "Id": "frag_fin_2",
+      "TargetServerId": "srv_fin_02",
+      "SlotIndex": 2,
+      "RawValue": "OTAyMQ==",
+      "DecodedValue": "9021",
+      "EncodingName": "Base64",
+      "SourceUrl": "intranet.larp.corp/hr-backup",
+      "Hint": "Base64 внутри исходного кода бэкапа."
+    },
+    {
+      "Id": "frag_fin_3",
+      "TargetServerId": "srv_fin_02",
+      "SlotIndex": 3,
+      "RawValue": "FLAP",
+      "DecodedValue": "SYNC",
+      "EncodingName": "Rot13",
+      "SourceUrl": "intranet.larp.corp/sec-gate",
+      "Hint": "Сдвиг Цезаря ROT13 в комментарии прокси."
+    },
+    {
+      "Id": "frag_dir_1",
+      "TargetServerId": "srv_dir_03",
+      "SlotIndex": 1,
+      "RawValue": "BZRTN",
+      "DecodedValue": "OMEGA",
+      "EncodingName": "Rot13",
+      "SourceUrl": "intranet.larp.corp/board-draft",
+      "Hint": "ROT13-строка в скрытом блоке повестки совета."
+    },
+    {
+      "Id": "frag_dir_2",
+      "TargetServerId": "srv_dir_03",
+      "SlotIndex": 2,
+      "RawValue": "NTEy",
+      "DecodedValue": "512",
+      "EncodingName": "Base64",
+      "SourceUrl": "intranet.larp.corp/omega-gate",
+      "Hint": "Base64 в исходном коде шлюза «Омега»."
+    },
+    {
+      "Id": "frag_dir_3",
+      "TargetServerId": "srv_dir_03",
+      "SlotIndex": 3,
+      "RawValue": "4E4F4445",
+      "DecodedValue": "NODE",
+      "EncodingName": "Hex",
+      "SourceUrl": "intranet.larp.corp/omega-log",
+      "Hint": "HEX-идентификатор в исходном коде журнала."
+    }
+  ],
+  "Pages": [
+    {
+      "Url": "intranet.larp.corp/eye-monitor",
+      "Title": "Портал мониторинга L.A.R.P. [SRV-EYE-01]",
+      "Subtitle": "Внутренняя служебная страница отдела аналитики",
+      "VisibleBody": "Статус узла «Проект ОКО»: АКТИВЕН (сбор телеметрии 24/7).\nНиже расположен свёрнутый сервисный блок диагностики.",
+      "HasInteractiveHiddenBlock": true,
+      "InteractiveBlockLabel": "[!] Раскрыть скрытый сервисный блок #1",
+      "InteractiveBlockRevealText": "DIAG_DUMP :: KEY_PART_1 (SRV-EYE-01) = LARP [PLAIN]",
+      "HtmlSource": "<!DOCTYPE html>\n<html><body>\n  <h1>Портал мониторинга ОКО</h1>\n  <!-- KEY_PART_1: LARP (Plain) -->\n</body></html>",
+      "FragmentId": "frag_eye_1",
+      "UnlockDay": 1
+    },
+    {
+      "Url": "intranet.larp.corp/dev-notes",
+      "Title": "Заметки системного администратора [v0.9]",
+      "Subtitle": "Черновик миграции базы данных",
+      "VisibleBody": "Подсказка для себя: вторую часть ключа я завернул в Base64 внутри HTML-комментария.\nОткройте </> Исходный код или используйте Поиск по слову KEY.",
+      "HasInteractiveHiddenBlock": false,
+      "InteractiveBlockLabel": "",
+      "InteractiveBlockRevealText": "",
+      "HtmlSource": "<!DOCTYPE html>\n<html><body>\n  <h2>Admin Migration Notes</h2>\n  <!-- KEY_PART_2 (SRV-EYE-01) [BASE64]: NzQxOQ== -->\n</body></html>",
+      "FragmentId": "frag_eye_2",
+      "UnlockDay": 1
+    },
+    {
+      "Url": "intranet.larp.corp/server-status",
+      "Title": "Шлюз безопасности — Телеметрия портов",
+      "Subtitle": "Отчёт автоматической проверки 10.42.8.14",
+      "VisibleBody": "Технический хвостовой токен (часть #3) скрыт в метаданных исходного кода страницы в 16-ричном (HEX) виде.",
+      "HasInteractiveHiddenBlock": false,
+      "InteractiveBlockLabel": "",
+      "InteractiveBlockRevealText": "",
+      "HtmlSource": "<!DOCTYPE html>\n<html><head>\n  <meta name=\"KEY_PART_3_HEX\" content=\"524F4F54\" />\n</head><body><pre>FIREWALL ACTIVE</pre></body></html>",
+      "FragmentId": "frag_eye_3",
+      "UnlockDay": 1
+    },
+    {
+      "Url": "intranet.larp.corp/fin-audit",
+      "Title": "Финансовый шлюз СБ [SRV-FIN-02]",
+      "Subtitle": "Сводка внебюджетных расходов службы безопасности",
+      "VisibleBody": "Внизу страницы оставлена свёрнутая строка доступа бухгалтера.",
+      "HasInteractiveHiddenBlock": true,
+      "InteractiveBlockLabel": "[!] Показать скрытую сноску бухгалтера",
+      "InteractiveBlockRevealText": "FIN_PREFIX :: KEY_PART_1 (SRV-FIN-02) = CORP [PLAIN]",
+      "HtmlSource": "<html><body><!-- KEY_PART_1 (SRV-FIN-02): CORP --></body></html>",
+      "FragmentId": "frag_fin_1",
+      "UnlockDay": 1
+    },
+    {
+      "Url": "intranet.larp.corp/hr-backup",
+      "Title": "Резервный индекс отдела кадров",
+      "Subtitle": "Автогенерируемый дамп прав доступа",
+      "VisibleBody": "Для поиска зашифрованного фрагмента #2 откройте исходный код страницы.",
+      "HasInteractiveHiddenBlock": false,
+      "InteractiveBlockLabel": "",
+      "InteractiveBlockRevealText": "",
+      "HtmlSource": "<html><body><!-- KEY_PART_2 (SRV-FIN-02) [BASE64]: OTAyMQ== --></body></html>",
+      "FragmentId": "frag_fin_2",
+      "UnlockDay": 1
+    },
+    {
+      "Url": "intranet.larp.corp/sec-gate",
+      "Title": "Конфигурация прокси СБ",
+      "Subtitle": "Правила маршрутизации 10.42.19.88",
+      "VisibleBody": "Внутренний прокси использует ROT13 для сервисных тегов. Проверьте исходный код.",
+      "HasInteractiveHiddenBlock": false,
+      "InteractiveBlockLabel": "",
+      "InteractiveBlockRevealText": "",
+      "HtmlSource": "<html><body><!-- KEY_PART_3 (SRV-FIN-02) [ROT13]: FLAP --></body></html>",
+      "FragmentId": "frag_fin_3",
+      "UnlockDay": 1
+    },
+    {
+      "Url": "intranet.larp.corp/board-draft",
+      "Title": "Повестка совета директоров [SRV-DIR-03]",
+      "Subtitle": "Доступ открыт после событий 1-го дня",
+      "VisibleBody": "Закрытое совещание по проекту «Омега». Часть заголовка зашифрована сдвигом ROT13.",
+      "HasInteractiveHiddenBlock": true,
+      "InteractiveBlockLabel": "[!] Раскрыть черновик повестки",
+      "InteractiveBlockRevealText": "KEY_PART_1 (SRV-DIR-03) [ROT13] = BZRTN",
+      "HtmlSource": "<html><body><!-- KEY_PART_1 [ROT13]: BZRTN --></body></html>",
+      "FragmentId": "frag_dir_1",
+      "UnlockDay": 2
+    },
+    {
+      "Url": "intranet.larp.corp/omega-gate",
+      "Title": "Шлюз Омега — Авторизация",
+      "Subtitle": "Секретный контур 10.42.99.201",
+      "VisibleBody": "Проверьте исходный код шлюза для извлечения Base64-фрагмента #2.",
+      "HasInteractiveHiddenBlock": false,
+      "InteractiveBlockLabel": "",
+      "InteractiveBlockRevealText": "",
+      "HtmlSource": "<html><body><!-- KEY_PART_2 (SRV-DIR-03) [BASE64]: NTEy --></body></html>",
+      "FragmentId": "frag_dir_2",
+      "UnlockDay": 2
+    },
+    {
+      "Url": "intranet.larp.corp/omega-log",
+      "Title": "Журнал узла Омега",
+      "Subtitle": "Технический дамп HEX-идентификаторов",
+      "VisibleBody": "Найдите HEX-метку KEY_PART_3 в исходном коде страницы.",
+      "HasInteractiveHiddenBlock": false,
+      "InteractiveBlockLabel": "",
+      "InteractiveBlockRevealText": "",
+      "HtmlSource": "<html><body><!-- KEY_PART_3 (SRV-DIR-03) [HEX]: 4E4F4445 --></body></html>",
+      "FragmentId": "frag_dir_3",
+      "UnlockDay": 2
+    }
+  ],
+  "Mail": [
+    {
+      "Id": "mail_marcus_ticket1",
+      "SenderName": "Маркус Стоун",
+      "SenderRole": "Шеф СБ L.A.R.P. Corp.",
+      "Subject": "[ТИКЕТ #104] Срочная сверка логов смены",
+      "Body": "Алекс, закрой тикет #104 до утренней планёрки.\nНачислю премию $50 и отмечу тебя в табеле (Авторитет +10).",
+      "DayReceived": 1,
+      "HasTicketAction": true,
+      "TicketButtonLabel": "Выполнить тикет #104 (+$50, +10 Авторитет)",
+      "TicketRewardMoney": 50,
+      "TicketRewardAuthority": 10,
+      "TicketFatigueCost": 5,
+      "TicketResultNote": "Тикет #104 закрыт. Маркус доволен вашей исполнительностью.",
+      "LinkedUrl": ""
+    },
+    {
+      "Id": "mail_leak_accident",
+      "SenderName": "ИТ-Рассылка [ОШИБКА АДРЕСАЦИИ]",
+      "SenderRole": "Внутренний бот L.A.R.P.",
+      "Subject": "RE: Проект «ОКО» — срочно почистить служебные страницы!",
+      "Body": "[СООБЩЕНИЕ ОТПРАВЛЕНО ВАМ ПО ОШИБКЕ]\n\nНа сервере SRV-EYE-01 (10.42.8.14) лежат архивы слежки за гражданами.\nСтажёры забыли части ключа на страницах:\n• intranet.larp.corp/eye-monitor\n• intranet.larp.corp/dev-notes\n• intranet.larp.corp/server-status",
+      "DayReceived": 1,
+      "HasTicketAction": false,
+      "TicketButtonLabel": "",
+      "TicketRewardMoney": 0,
+      "TicketRewardAuthority": 0,
+      "TicketFatigueCost": 0,
+      "TicketResultNote": "",
+      "LinkedUrl": "intranet.larp.corp/eye-monitor"
+    },
+    {
+      "Id": "mail_mia_intro",
+      "SenderName": "Мия",
+      "SenderRole": "Независимый журналист (Ветка: Досье)",
+      "Subject": "Если ты внутри L.A.R.P. — мне нужны доказательства",
+      "Body": "Привет, NullPtr. Отправляй распарсенные архивы мне в «Досье» — доведём верхушку корпорации до суда.",
+      "DayReceived": 1,
+      "HasTicketAction": false,
+      "TicketButtonLabel": "",
+      "TicketRewardMoney": 0,
+      "TicketRewardAuthority": 0,
+      "TicketFatigueCost": 0,
+      "TicketResultNote": "",
+      "LinkedUrl": ""
+    },
+    {
+      "Id": "mail_ghost_intro",
+      "SenderName": "«Призрак»",
+      "SenderRole": "Брокер DarkNet (Ветка: Фолловеры / Магазин)",
+      "Subject": "Анонимный блог и апгрейды железа",
+      "Body": "Сливай компромат в мой анонимный Блог — получишь подписчиков и деньги с донатов. Апгрейды ждут в DarkNet Market.",
+      "DayReceived": 1,
+      "HasTicketAction": false,
+      "TicketButtonLabel": "",
+      "TicketRewardMoney": 0,
+      "TicketRewardAuthority": 0,
+      "TicketFatigueCost": 0,
+      "TicketResultNote": "",
+      "LinkedUrl": ""
+    }
+  ],
+  "FreelanceJobs": [
+    {
+      "Id": "job_script_01",
+      "Title": "Оптимизация SQL-запроса",
+      "Client": "Фриланс-биржа",
+      "Description": "Починить медленный индекс в таблице клиента.",
+      "RewardMoney": 65,
+      "FatigueCost": 15,
+      "RequiresPrinter3D": false,
+      "UnlockDay": 1
+    },
+    {
+      "Id": "job_parse_02",
+      "Title": "Скрипт парсинга прайс-листов",
+      "Client": "Магазин «ТехноСток»",
+      "Description": "Написать HTML-парсер для выгрузки цен конкурентов.",
+      "RewardMoney": 85,
+      "FatigueCost": 20,
+      "RequiresPrinter3D": false,
+      "UnlockDay": 1
+    },
+    {
+      "Id": "job_printer_01",
+      "Title": "3D-печать корпуса для Wi-Fi адаптера",
+      "Client": "Контакт Призрака",
+      "Description": "Изготовить на 3D-принтере скрытый корпус для сниффера.",
+      "RewardMoney": 150,
+      "FatigueCost": 15,
+      "RequiresPrinter3D": true,
+      "UnlockDay": 1
+    },
+    {
+      "Id": "job_day2_01",
+      "Title": "Аудит корпоративного VPN",
+      "Client": "Стартап NovaNet",
+      "Description": "Проверить конфигурацию туннеля и закрыть открытый порт.",
+      "RewardMoney": 110,
+      "FatigueCost": 20,
+      "RequiresPrinter3D": false,
+      "UnlockDay": 2
+    }
+  ],
+  "ShopItems": [
+    {
+      "Id": "upg_dc_2",
+      "Title": "Апгрейд Дата-Центра -> Ур. 2",
+      "Description": "Добавляет серверные стойки. Ускоряет парсинг сырых архивов в 2 раза!",
+      "Cost": 120,
+      "TypeName": "DataCenterUpgrade",
+      "Repeatable": false
+    },
+    {
+      "Id": "upg_dc_3",
+      "Title": "Апгрейд Дата-Центра -> Ур. 3",
+      "Description": "Нейро-ускоритель парсинга. Архивы расшифровываются в 4 раза быстрее!",
+      "Cost": 240,
+      "TypeName": "DataCenterUpgrade",
+      "Repeatable": false
+    },
+    {
+      "Id": "upg_printer",
+      "Title": "Купить 3D-Принтер для убежища",
+      "Description": "Открывает высокооплачиваемые заказы на изготовление физических устройств.",
+      "Cost": 180,
+      "TypeName": "Printer3D",
+      "Repeatable": false
+    },
+    {
+      "Id": "srv_vpn_clear",
+      "Title": "Смена IP и чистка логов (-25% Trace)",
+      "Description": "Прогоняет следы через цепочку прокси и сбивает подозрения СБ.",
+      "Cost": 75,
+      "TypeName": "ClearLogsVpn",
+      "Repeatable": true
+    },
+    {
+      "Id": "item_coffee",
+      "Title": "Двойной эспрессо (-25% Усталости)",
+      "Description": "Бодрит на ночную смену, позволяя рискнуть и пойти на второй взлом.",
+      "Cost": 35,
+      "TypeName": "CoffeeEnergy",
+      "Repeatable": true
+    }
+  ]
+}

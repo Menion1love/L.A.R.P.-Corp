@@ -6,10 +6,6 @@ using Project.LinuxOS;
 
 namespace Project.LarpCore
 {
-    /// <summary>
-    /// Механика 3D-плейсмента (размещения) первого роутера в квартире:
-    /// предпросмотр под курсором на столах и поверхностях квартиры, поворот на R, установка на ЛКМ.
-    /// </summary>
     public class RouterPlacementController : MonoBehaviour
     {
         public static RouterPlacementController Instance { get; private set; }
@@ -107,8 +103,7 @@ namespace Project.LarpCore
             Ray ray = Camera.main.ScreenPointToRay(Mouse.current.position.ReadValue());
             if (Physics.Raycast(ray, out RaycastHit hit, 120f))
             {
-                // Разрешаем установку на горизонтальные поверхности (столы, тумбы, пол) внутри квартиры
-                bool horizontal = hit.normal.y > 0.75f;
+                          bool horizontal = hit.normal.y > 0.75f;
                 bool insideFlat = hit.point.x >= 0.5f && hit.point.x <= 20.5f && hit.point.z >= 0.5f && hit.point.z <= 20.5f;
                 _validSpot = horizontal && insideFlat;
                 _targetPos = hit.point + Vector3.up * 0.03f;
@@ -190,13 +185,10 @@ namespace Project.LarpCore
                 if (isGhost && col != null) Destroy(col);
             }
 
-            // Корпус роутера
-            BuildBox("Chassis", new Vector3(0f, 0.03f, 0f), new Vector3(0.32f, 0.06f, 0.20f), Vector3.zero, bodyMat);
-            // Две антенны сзади
-            BuildBox("Antenna_L", new Vector3(-0.11f, 0.16f, 0.08f), new Vector3(0.02f, 0.24f, 0.02f), new Vector3(-8f, 0f, 6f), antMat);
+                  BuildBox("Chassis", new Vector3(0f, 0.03f, 0f), new Vector3(0.32f, 0.06f, 0.20f), Vector3.zero, bodyMat);
+                  BuildBox("Antenna_L", new Vector3(-0.11f, 0.16f, 0.08f), new Vector3(0.02f, 0.24f, 0.02f), new Vector3(-8f, 0f, 6f), antMat);
             BuildBox("Antenna_R", new Vector3(0.11f, 0.16f, 0.08f), new Vector3(0.02f, 0.24f, 0.02f), new Vector3(-8f, 0f, -6f), antMat);
-            // Индикаторы питания/Wi-Fi на передней грани
-            BuildBox("Led_Power", new Vector3(-0.08f, 0.035f, -0.102f), new Vector3(0.03f, 0.015f, 0.01f), Vector3.zero, ledMat);
+                  BuildBox("Led_Power", new Vector3(-0.08f, 0.035f, -0.102f), new Vector3(0.03f, 0.015f, 0.01f), Vector3.zero, ledMat);
             BuildBox("Led_Wifi", new Vector3(-0.03f, 0.035f, -0.102f), new Vector3(0.03f, 0.015f, 0.01f), Vector3.zero, ledMat);
 
             return root;

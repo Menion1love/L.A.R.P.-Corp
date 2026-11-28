@@ -26,11 +26,6 @@ namespace Project.LinuxOS
         public bool RequiresPassword => Security != WifiSecurityType.Open;
     }
 
-    /// <summary>
-    /// Генератор и контроллер Wi-Fi сетей:
-    /// - Ровно 1 открытая сеть без пароля
-    /// - От 10 до 12 случайных запароленных сетей с реалистичными именами, генерируются заново при каждом запуске
-    /// </summary>
     public class WifiSystem
     {
         public static WifiSystem Instance { get; private set; }
@@ -118,8 +113,7 @@ namespace Project.LinuxOS
             var rng = new System.Random(Guid.NewGuid().GetHashCode());
             var usedSsids = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 
-            // 1. Ровно одна доступная сеть БЕЗ пароля
-            string openSsid = OpenNetworkCandidates[rng.Next(OpenNetworkCandidates.Length)];
+                  string openSsid = OpenNetworkCandidates[rng.Next(OpenNetworkCandidates.Length)];
             usedSsids.Add(openSsid);
             _networks.Add(new WifiNetworkInfo
             {
@@ -131,8 +125,7 @@ namespace Project.LinuxOS
                 Password = string.Empty
             });
 
-            // 2. От 10 до 12 случайных защищённых сетей при каждом запуске
-            int lockedCount = rng.Next(10, 13); // 10, 11 или 12
+                  int lockedCount = rng.Next(10, 13);
             var neighborPool = new List<string>(NeighborNames);
 
             for (int i = 0; i < lockedCount; i++)
@@ -155,9 +148,7 @@ namespace Project.LinuxOS
                 });
             }
 
-            // Перемешиваем защищённые сети, оставляя открытую ближе к верху (в пределах первых 3 позиций)
-            // чтобы она естественно смотрелась в списке и не терялась в самом низу
-            var openNet = _networks[0];
+                        var openNet = _networks[0];
             var lockedList = _networks.GetRange(1, _networks.Count - 1);
             lockedList.Sort((a, b) => b.SignalBars.CompareTo(a.SignalBars));
 

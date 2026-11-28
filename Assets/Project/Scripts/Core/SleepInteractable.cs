@@ -5,10 +5,6 @@ using Project.LinuxOS;
 
 namespace Project.LarpCore
 {
-    /// <summary>
-    /// Интерактивный объект отдыха (диван/кровать в квартире).
-    /// Позволяет кликом ЛКМ или клавишей E рядом завершить день и открыть экран «Итоги дня».
-    /// </summary>
     public class SleepInteractable : MonoBehaviour
     {
         [SerializeField] private float _interactDistance = 3.2f;

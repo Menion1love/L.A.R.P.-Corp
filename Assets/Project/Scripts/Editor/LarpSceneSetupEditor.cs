@@ -6,10 +6,6 @@ using Project.LinuxOS;
 
 namespace Project.EditorTools
 {
-    /// <summary>
-    /// Утилита редактора для быстрой фиксации расположения монитора на компьютерном столе в сцене Dev_Scene
-    /// (также выполняется автоматически при старте Play Mode).
-    /// </summary>
     public static class LarpSceneSetupEditor
     {
         [MenuItem("L.A.R.P. Corp/Align Monitor To Apartment Desk")]

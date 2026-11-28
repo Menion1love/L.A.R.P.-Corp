@@ -8,11 +8,11 @@ namespace Project.LinuxOS
     [RequireComponent(typeof(Collider))]
     public class MonitorInteractable : MonoBehaviour
     {
-        [Header("Подсветка при наведении (опционально)")]
+        [Header("Hover Highlight")]
         [SerializeField] private Renderer _monitorRenderer;
         [SerializeField] private Color _hoverTint = new Color(1.2f, 1.2f, 1.2f, 1f);
 
-        [Header("Дистанция взаимодействия")]
+        [Header("Interaction Distance")]
         [SerializeField] private float _interactDistance = 3.2f;
 
         public static MonitorInteractable ActiveInstance { get; private set; }
@@ -97,8 +97,7 @@ namespace Project.LinuxOS
                 _isPlayerNear = true;
             }
 
-            // Быстрый вход по клавише E рядом с компьютерным столом
-            if (_isPlayerNear && Keyboard.current != null && Keyboard.current.eKey.wasPressedThisFrame)
+                  if (_isPlayerNear && Keyboard.current != null && Keyboard.current.eKey.wasPressedThisFrame)
             {
                 SetHover(false);
                 PlayerStateController.Instance.EnterComputer();
@@ -134,8 +133,7 @@ namespace Project.LinuxOS
 
             if (_playerMove != null && !_isPlayerNear)
             {
-                // Подходим к свободному пространству перед компьютерным стулом и автоматически садимся
-                Vector3 approachPoint = transform.position - transform.forward * 2.1f;
+                          Vector3 approachPoint = transform.position - transform.forward * 2.1f;
                 approachPoint.y = 0f;
                 _playerMove.MoveToPoint(approachPoint, () =>
                 {
