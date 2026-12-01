@@ -81,6 +81,9 @@ namespace UltraLoFiPipeline
         private static readonly int s_BaseMapId = Shader.PropertyToID("_BaseMap");
         private static readonly int s_MetallicId = Shader.PropertyToID("_Metallic");
         private static readonly int s_SmoothnessId = Shader.PropertyToID("_Smoothness");
+        private static readonly int s_MetallicGlossMapId = Shader.PropertyToID("_MetallicGlossMap");
+        private static readonly int s_EnvironmentReflectionsId = Shader.PropertyToID("_EnvironmentReflections");
+        private static readonly int s_ScreenSpaceReflectionsId = Shader.PropertyToID("_ScreenSpaceReflections");
         private static readonly int s_ReflectanceId = Shader.PropertyToID("_Reflectance");
         private static readonly int s_ClearCoatMaskId = Shader.PropertyToID("_ClearCoatMask");
         private static readonly int s_ClearCoatSmoothnessId = Shader.PropertyToID("_ClearCoatSmoothness");
@@ -339,6 +342,26 @@ namespace UltraLoFiPipeline
             float reflectance = mat.HasProperty(s_ReflectanceId) ? mat.GetFloat(s_ReflectanceId) : 0.5f;
             float ccMask = mat.HasProperty(s_ClearCoatMaskId) ? mat.GetFloat(s_ClearCoatMaskId) : 0.0f;
             float ccSmooth = mat.HasProperty(s_ClearCoatSmoothnessId) ? mat.GetFloat(s_ClearCoatSmoothnessId) : 0.9f;
+
+            bool reflectionsDisabled =
+                mat.IsKeywordEnabled("_ENVIRONMENTREFLECTIONS_OFF") ||
+                (mat.HasProperty(s_EnvironmentReflectionsId) && mat.GetFloat(s_EnvironmentReflectionsId) < 0.5f) ||
+                (mat.HasProperty(s_ScreenSpaceReflectionsId) && mat.GetFloat(s_ScreenSpaceReflectionsId) < 0.5f);
+
+            if (reflectionsDisabled)
+            {
+                smoothness = 0.0f;
+                reflectance = 0.0f;
+                ccMask = 0.0f;
+            }
+            else if (mat.IsKeywordEnabled("_METALLICSPECGLOSSMAP") &&
+                     mat.HasProperty(s_MetallicGlossMapId) &&
+                     mat.GetTexture(s_MetallicGlossMapId) != null)
+            {
+                // URP Lit uses _Smoothness (often 1.0) as a multiplier on _MetallicGlossMap.a;
+                // without per-texel smoothness map sampling in DXR, clamp to avoid mirror artifacts.
+                smoothness = Mathf.Min(smoothness * 0.25f, 0.25f);
+            }
 
             Color sssCol = mat.HasProperty(s_SubsurfaceColorId) ? mat.GetColor(s_SubsurfaceColorId) : new Color(1f, 0.3f, 0.1f);
             float sssStr = mat.HasProperty(s_SubsurfaceStrengthId) ? mat.GetFloat(s_SubsurfaceStrengthId) : 0.0f;

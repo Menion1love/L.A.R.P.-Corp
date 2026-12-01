@@ -334,9 +334,13 @@ void UltraRayGen()
     uint2 launchDim = DispatchRaysDimensions().xy;
 
     float2 uv = (float2(launchIdx) + 0.5) / float2(launchDim);
-    int2 fullSizeI = int2(_UltraFullScreenSize.xy);
-    int2 fullCoord = clamp(int2(uv * _UltraFullScreenSize.xy), int2(0, 0), fullSizeI - 1);
-    int2 depthCoord = int2(fullCoord.x, (fullSizeI.y - 1) - fullCoord.y);
+    uint depthW, depthH;
+    _CameraDepthTexture.GetDimensions(depthW, depthH);
+    int2 depthCoord = clamp(int2(uv * float2(depthW, depthH)), int2(0, 0), int2((int)depthW - 1, (int)depthH - 1));
+
+    uint normW, normH;
+    _CameraNormalsTexture.GetDimensions(normW, normH);
+    int2 normCoord = clamp(int2(uv * float2(normW, normH)), int2(0, 0), int2((int)normW - 1, (int)normH - 1));
 
     float2 ndc = uv * 2.0 - 1.0;
     float aspect = _UltraCamProjParams.x;
@@ -350,14 +354,23 @@ void UltraRayGen()
     UltraRayPayload primaryHit = TraceClosestRay(_UltraCamPosWS.xyz, viewRayDir, _UltraCamProjParams.z, _UltraCamProjParams.w);
 
     float rawDepth = _CameraDepthTexture.Load(int3(depthCoord, 0)).r;
-    bool isSky = (primaryHit.instanceID < 0);
-    float centerDepth = (primaryHit.instanceID >= 0 && primaryHit.hitDistance > 0.0)
-        ? primaryHit.hitDistance
-        : LinearEyeDepthRT(rawDepth);
+    bool hasRasterSurface = !IsSkyDepthRT(rawDepth);
+    float rasterEyeDepth = hasRasterSurface ? LinearEyeDepthRT(rawDepth) : _UltraCamProjParams.w;
+    float cosView = max(0.001, dot(viewRayDir, _UltraCamForward.xyz));
+    float rasterRayDist = rasterEyeDepth / cosView;
+
+    // Detect rasterized geometry not in the static MeshRenderer BVH (e.g., SkinnedMeshRenderer characters).
+    bool isRasterOnlySurface = hasRasterSurface &&
+        (primaryHit.instanceID < 0 || rasterRayDist < (primaryHit.hitDistance - 0.15));
+
+    bool isSky = !hasRasterSurface && (primaryHit.instanceID < 0);
+    float centerDepth = isRasterOnlySurface
+        ? rasterRayDist
+        : ((primaryHit.instanceID >= 0 && primaryHit.hitDistance > 0.0) ? primaryHit.hitDistance : rasterRayDist);
 
     float3 posWS = isSky
         ? (_UltraCamPosWS.xyz + viewRayDir * _UltraVolumetricParams.w)
-        : (_UltraCamPosWS.xyz + viewRayDir * primaryHit.hitDistance);
+        : (_UltraCamPosWS.xyz + viewRayDir * centerDepth);
 
     float3 directColor = _SourceColorTex.Load(int3(launchIdx, 0)).rgb;
 
@@ -411,7 +424,7 @@ void UltraRayGen()
         return;
     }
 
-    float4 normalSample = _CameraNormalsTexture.Load(int3(fullCoord, 0));
+    float4 normalSample = _CameraNormalsTexture.Load(int3(normCoord, 0));
     float3 N = normalSample.xyz;
     float lenSq = dot(N, N);
     N = (lenSq > 0.001) ? (N * rsqrt(lenSq)) : float3(0.0, 1.0, 0.0);
@@ -426,7 +439,7 @@ void UltraRayGen()
     float primarySSSStrength = 0.0;
     float3 primarySSSColor = _UltraSSSScatterColor.rgb;
 
-    if (primaryHit.instanceID >= 0)
+    if (primaryHit.instanceID >= 0 && !isRasterOnlySurface)
     {
         UltraRTInstanceData pInst = _UltraRTInstances[primaryHit.instanceID];
         UltraRTTriangle pTri = _UltraRTTriangles[pInst.triangleOffset + primaryHit.primitiveIndex];
@@ -447,6 +460,19 @@ void UltraRayGen()
         primarySSSStrength = pInst.sssColorAndStrength.w;
         if (primarySSSStrength > 0.001)
             primarySSSColor = pInst.sssColorAndStrength.rgb;
+    }
+    else if (isRasterOnlySurface)
+    {
+        float4 rasterNormal = _CameraNormalsTexture.Load(int3(normCoord, 0));
+        float3 rn = rasterNormal.xyz;
+        float rLenSq = dot(rn, rn);
+        N = (rLenSq > 0.001) ? (rn * rsqrt(rLenSq)) : -viewRayDir;
+        primaryAlbedo = saturate(directColor);
+        primaryMetallic = 0.0;
+        primarySmoothness = 0.0;
+        primaryClearCoat = 0.0;
+        reflectivity = 0.0;
+        primarySSSStrength = 0.0;
     }
 
     float3 rayOrigin = posWS + N * 0.02;
