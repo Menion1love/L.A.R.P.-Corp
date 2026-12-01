@@ -222,7 +222,10 @@ namespace Project.UI
 
             UITheme.CreateButton(quickCol, "SleepBtn", "Лечь спать (Итоги)", UITheme.BgCard, UITheme.TextPrimary, 15, () =>
             {
-                GameManager.Instance?.SleepAndEndDay();
+                if (SleepInteractable.ActiveInstance != null)
+                    SleepInteractable.ActiveInstance.TriggerSleep();
+                else
+                    GameManager.Instance?.SleepAndEndDay();
             });
 
                   var promptPanel = UITheme.CreatePanel(hudRt, "PromptPanel", new Color(0.08f, 0.09f, 0.11f, 0.94f));
@@ -542,7 +545,7 @@ namespace Project.UI
                 _promptBox.SetActive(true);
                 _promptText.text = sofa.IsPlayerNear
                     ? "[ЛКМ / E] Лечь спать (Завершить день)"
-                    : "[ЛКМ] Подойти к дивану и лечь спать";
+                    : "[ЛКМ] Подойти к кровати и лечь спать";
                 return;
             }
 

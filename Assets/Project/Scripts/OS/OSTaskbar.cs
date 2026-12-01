@@ -314,8 +314,15 @@ namespace Project.LinuxOS
             AddMenuItem(powerPanel, "Встать из-за ПК [ESC]", () => PlayerStateController.Instance?.ExitComputer());
             AddMenuItem(powerPanel, "Лечь спать (Итоги дня)", () =>
             {
-                PlayerStateController.Instance?.ExitComputer();
-                GameManager.Instance?.SleepAndEndDay();
+                if (SleepInteractable.ActiveInstance != null)
+                {
+                    SleepInteractable.ActiveInstance.TriggerSleep();
+                }
+                else
+                {
+                    PlayerStateController.Instance?.ExitComputer();
+                    GameManager.Instance?.SleepAndEndDay();
+                }
             });
             AddMenuItem(powerPanel, "Выключить ПК", () =>
             {

@@ -40,13 +40,15 @@ namespace Project.EditorTools
             Undo.RecordObject(deskScreen.gameObject, "Disable Placeholder Desk Screen");
             deskScreen.gameObject.SetActive(false);
 
-            Transform sofa = flatGo.transform.Find("Комната3_10x10/Диван_ЮЗ");
-            if (sofa != null && sofa.GetComponent<SleepInteractable>() == null)
+            Transform sleepTarget =
+                flatGo.transform.Find("Комната3_10x10/proof_of_concept_bed") ??
+                flatGo.transform.Find("Комната3_10x10/Диван_ЮЗ");
+            if (sleepTarget != null && sleepTarget.GetComponent<SleepInteractable>() == null)
             {
-                Undo.AddComponent<SleepInteractable>(sofa.gameObject);
+                Undo.AddComponent<SleepInteractable>(sleepTarget.gameObject);
             }
 
-            Debug.Log("[L.A.R.P. Setup] MonitorRoot выровнен по компьютерному столу, диван настроен для сна!");
+            Debug.Log("[L.A.R.P. Setup] MonitorRoot выровнен по компьютерному столу, кровать настроена для сна!");
         }
     }
 }

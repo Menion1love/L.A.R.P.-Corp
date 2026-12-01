@@ -49,6 +49,7 @@ namespace Project.LarpCore
         public event Action OnStateChanged;
         public event Action<string> OnToast;
         public event Action<DaySummaryReport> OnDaySummaryReady;
+        public event Action OnNextDayStarted;
         public event Action<string> OnGameOverTriggered;
         public event Action<string> OnOpenBrowserUrlRequested;
 
@@ -110,6 +111,7 @@ namespace Project.LarpCore
             ShopItems = loaded.ShopItems;
             ParseJobs = new List<ActiveParseJob>();
 
+            OnNextDayStarted?.Invoke();
             NotifyChanged();
         }
 
@@ -699,6 +701,7 @@ namespace Project.LarpCore
 
             PostToast($"Начался День {Day}. Новые задачи и серверы доступны на компьютере!");
             PlayerState.Instance?.ResetClockForDay(Day);
+            OnNextDayStarted?.Invoke();
             NotifyChanged();
         }
 

@@ -13,9 +13,18 @@ public class Move : MonoBehaviour
     [SerializeField] private LayerMask groundLayer;
 
     private NavMeshAgent agent;
+    private Animator animator;
+    private static readonly int SpeedHash = Animator.StringToHash("Speed");
+    private static readonly int IsSleepingHash = Animator.StringToHash("IsSleeping");
     private Camera mainCamera;
     private readonly List<Renderer> _characterRenderers = new List<Renderer>();
     private bool _renderersCached;
+
+    private bool _isSleeping;
+    private Vector3 _preSleepPosition;
+    private Quaternion _preSleepRotation;
+
+    public bool IsSleeping => _isSleeping;
 
     private Action _pendingArrivalCallback;
     private Vector3 _pendingTargetPoint;
@@ -24,8 +33,22 @@ public class Move : MonoBehaviour
     private void Awake()
     {
         agent = GetComponent<NavMeshAgent>();
+        animator = GetComponentInChildren<Animator>(true);
         mainCamera = Camera.main;
         CacheCharacterRenderers();
+    }
+
+    private void UpdateAnimation()
+    {
+        if (animator == null) return;
+        if (_isSleeping)
+        {
+            animator.SetFloat(SpeedHash, 0f);
+            animator.SetBool(IsSleepingHash, true);
+            return;
+        }
+        float CurrentSpeed = (agent != null && agent.enabled) ? agent.velocity.magnitude : 0f;
+        animator.SetFloat(SpeedHash, CurrentSpeed, 0.1f, Time.deltaTime);
     }
 
     private void CacheCharacterRenderers()
@@ -55,6 +78,11 @@ public class Move : MonoBehaviour
 
     private void Update()
     {
+        UpdateAnimation();
+
+        if (_isSleeping)
+            return;
+
         if (GameManager.Instance != null && (GameManager.Instance.IsModalOpen || GameManager.Instance.IsGameOver))
             return;
 
@@ -118,6 +146,71 @@ public class Move : MonoBehaviour
         if (agent != null && agent.enabled && agent.isOnNavMesh)
         {
             agent.ResetPath();
+        }
+    }
+
+    public void StartSleeping(Vector3 sleepWorldPosition, Quaternion sleepWorldRotation)
+    {
+        StopMovement();
+
+        if (!_isSleeping)
+        {
+            _preSleepPosition = transform.position;
+            _preSleepRotation = transform.rotation;
+        }
+
+        _isSleeping = true;
+
+        if (agent != null && agent.enabled)
+        {
+            agent.enabled = false;
+        }
+
+        transform.SetPositionAndRotation(sleepWorldPosition, sleepWorldRotation);
+        SetVisualsVisible(true);
+
+        if (animator == null)
+            animator = GetComponentInChildren<Animator>(true);
+
+        if (animator != null)
+        {
+            animator.SetFloat(SpeedHash, 0f);
+            animator.SetBool(IsSleepingHash, true);
+        }
+    }
+
+    public void WakeUpFromSleep()
+    {
+        if (animator == null)
+            animator = GetComponentInChildren<Animator>(true);
+
+        if (animator != null)
+        {
+            animator.SetBool(IsSleepingHash, false);
+            animator.SetFloat(SpeedHash, 0f);
+        }
+
+        if (!_isSleeping)
+            return;
+
+        _isSleeping = false;
+
+        Vector3 wakePos = _preSleepPosition;
+        if (NavMesh.SamplePosition(wakePos, out NavMeshHit navHit, 4.0f, NavMesh.AllAreas))
+        {
+            wakePos = navHit.position;
+        }
+
+        transform.SetPositionAndRotation(wakePos, _preSleepRotation);
+
+        if (agent != null)
+        {
+            agent.enabled = true;
+            if (agent.isOnNavMesh)
+            {
+                agent.Warp(wakePos);
+                agent.ResetPath();
+            }
         }
     }
 

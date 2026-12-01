@@ -253,10 +253,26 @@ namespace Project.LinuxOS
             GameObject flatGo = GameObject.Find("Flat");
             if (flatGo == null) return;
 
-            Transform sofa = flatGo.transform.Find("Комната3_10x10/Диван_ЮЗ");
-            if (sofa != null && sofa.GetComponent<SleepInteractable>() == null)
+            Transform sleepTarget =
+                flatGo.transform.Find("Комната3_10x10/proof_of_concept_bed") ??
+                flatGo.transform.Find("Комната3_10x10/Диван_ЮЗ");
+
+            if (sleepTarget == null)
             {
-                sofa.gameObject.AddComponent<SleepInteractable>();
+                Transform[] all = flatGo.GetComponentsInChildren<Transform>(true);
+                for (int i = 0; i < all.Length; i++)
+                {
+                    if (all[i].name.IndexOf("bed", StringComparison.OrdinalIgnoreCase) >= 0)
+                    {
+                        sleepTarget = all[i];
+                        break;
+                    }
+                }
+            }
+
+            if (sleepTarget != null && sleepTarget.GetComponent<SleepInteractable>() == null)
+            {
+                sleepTarget.gameObject.AddComponent<SleepInteractable>();
             }
         }
     }
